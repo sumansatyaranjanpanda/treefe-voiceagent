@@ -1,0 +1,100 @@
+"""
+Application configuration using pydantic-settings.
+
+Loads environment variables from .env file and provides typed access
+to all configuration values via a cached singleton.
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Voice Agent application settings."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # --- API Keys ---
+    sarvam_api_key: str = ""
+    groq_api_key: str = ""
+    openrouter_api_key: str = ""
+
+    # --- Sarvam Endpoints ---
+    sarvam_stt_url: str = "https://api.sarvam.ai/speech-to-text"
+    sarvam_tts_url: str = "https://api.sarvam.ai/text-to-speech"
+
+    # --- OpenRouter ---
+    openrouter_base_url: str = "https://openrouter.ai/api/v1/chat/completions"
+
+    # --- LLM Models ---
+    # Primary: Groq LPU — lowest TTFT (~400ms), best for voice
+    primary_model: str = "llama-3.3-70b-versatile"
+    # Fallback: OpenRouter — broad model catalogue when Groq unavailable
+    fallback_model: str = "meta-llama/llama-3.1-8b-instruct"
+
+    # --- Knowledge Base ---
+    # Markdown file containing company knowledge — loaded into system prompt at startup.
+    # Edit the file and restart the backend to refresh the agent's knowledge.
+    kb_file_path: str = r"c:\Users\rajap\treefeni\Identityy_VoiceAgent_KnowledgeBase_v1.md"
+
+    # --- Infrastructure ---
+    redis_url: str = "redis://localhost:6379"
+    database_url: str = "postgresql+asyncpg://user:pass@localhost/voiceagent"
+    session_ttl_seconds: int = 1800
+
+    # --- Auth ---
+    jwt_secret: str = "changeme"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
+
+    # --- App ---
+    environment: Literal["development", "staging", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    cors_origins: list[str] = ["http://localhost:3000"]
+    max_concurrent_ws_per_user: int = 3
+
+    # --- Audio / VAD ---
+    sample_rate: int = 16000
+    chunk_duration_ms: int = 100
+    # Silence required to declare end-of-utterance.
+    # 400ms = snappy, conversational. Combined with hysteresis (in vad.py)
+    # this still forgives short "umm" pauses without dragging.
+    vad_silence_threshold_ms: int = 400
+    # Confirmation: require N ms of consecutive speech before declaring speech_start.
+    # Filters single-spike noise (key clicks, door slams).
+    vad_speech_start_confirm_ms: int = 200
+    # Reject utterances shorter than this — likely noise / cough / breath.
+    vad_min_utterance_ms: int = 400
+
+    # --- Rate Limiting ---
+    rate_limit_requests: int = 60
+    rate_limit_window_seconds: int = 60
+
+    @property
+    def is_production(self) -> bool:
+        """Check if running in production environment."""
+        return self.environment == "production"
+
+    @property
+    def is_development(self) -> bool:
+        """Check if running in development environment."""
+        return self.environment == "development"
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    """
+    Return cached application settings singleton.
+
+    Uses lru_cache to ensure settings are loaded from environment
+    only once and reused across the application.
+    """
+    return Settings()

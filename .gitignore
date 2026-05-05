@@ -1,0 +1,8 @@
+# Claude Code session/settings (may contain API keys or personal config)
+.claude/
+
+# Large knowledge base docs — commit only voice-agent source code
+# Remove these lines if you want docs tracked too
+# identityy_knowledge_base.md
+# Identityy_VoiceAgent_KnowledgeBase_v1.md
+# claude.md

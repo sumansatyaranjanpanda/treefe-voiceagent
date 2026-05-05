@@ -1,0 +1,63 @@
+# ── Python ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+wheels/
+
+# ── Virtual environments ──────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.Python
+
+# ── Testing & coverage ────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ── Environment / secrets (NEVER commit these) ────────
+.env
+.env.example
+
+# ── Logs ──────────────────────────────────────────────
+*.log
+logs/
+
+# ── IDE ───────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Docker local overrides ────────────────────────────
+docker-compose.override.yml
+
+# ── Frontend build artifacts ──────────────────────────
+# (frontend/.gitignore handles node_modules & .next,
+#  these are safety nets at the project root level)
+frontend/node_modules/
+frontend/.next/
+frontend/.vercel/
+frontend/coverage/
+frontend/tsconfig.tsbuildinfo
+
+# ── Alembic local env ────────────────────────────────
+# Keep alembic.ini and migration scripts — ignore nothing here
+# (handled by .env exclusion above)
