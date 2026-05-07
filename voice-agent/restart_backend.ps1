@@ -18,4 +18,4 @@ if ($conn) {
 
 Write-Host "Starting backend with fresh KB..." -ForegroundColor Cyan
 Set-Location "c:\Users\rajap\treefeni\voice-agent\backend"
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --log-level info
+& "C:\Users\rajap\AppData\Local\Programs\Python\Python313\Scripts\uvicorn.exe" app.main:app --host 0.0.0.0 --port 8000 --log-level info

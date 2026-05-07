@@ -1,5 +1,7 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
 
+type AudioContextConstructor = typeof AudioContext;
+
 export function useAudioPlayer() {
   const contextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef<number>(0);
@@ -18,8 +20,12 @@ export function useAudioPlayer() {
   // Initialize context on first use to comply with browser autoplay policies
   const initContext = useCallback(() => {
     if (!contextRef.current) {
-      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = new AudioContext();
+      const AudioContextCtor = (
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext
+      );
+      if (!AudioContextCtor) return;
+      const ctx = new AudioContextCtor();
       contextRef.current = ctx;
       
       const analyser = ctx.createAnalyser();
@@ -110,7 +116,19 @@ export function useAudioPlayer() {
     });
     sourceNodesRef.current = [];
     nextStartTimeRef.current = 0;
+    analyzerRef.current = null;
     setAmplitude(0);
+
+    // Hard-kill all already scheduled browser audio. Source nodes can miss
+    // edge cases when several chunks are queued ahead; closing the context
+    // immediately silences everything and the next chunk will create a fresh one.
+    const ctx = contextRef.current;
+    contextRef.current = null;
+    if (ctx && ctx.state !== 'closed') {
+      void ctx.close().catch(() => {
+        // ignore close races
+      });
+    }
   }, []);
 
   useEffect(() => {

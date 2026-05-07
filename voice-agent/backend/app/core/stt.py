@@ -34,6 +34,15 @@ SUPPORTED_LANGUAGES = frozenset({
 MIN_AUDIO_BYTES = 500
 
 
+class STTRateLimitRetry(Exception):
+    """Internal retry signal for provider-side STT rate limits."""
+
+    def __init__(self, body: str, retry_after_seconds: float = 20.0) -> None:
+        self.body = body
+        self.retry_after_seconds = retry_after_seconds
+        super().__init__("Sarvam STT 429 rate limited")
+
+
 @dataclass
 class STTResult:
     """Result from speech-to-text transcription."""
@@ -58,6 +67,7 @@ class SarvamSTTClient:
         """Initialize the STT client with settings."""
         self._settings = get_settings()
         self._client = httpx.AsyncClient(timeout=30.0)
+        self._rate_limited_until: float = 0.0
 
     def _validate_language(self, language_code: str) -> str:
         """
@@ -95,9 +105,13 @@ class SarvamSTTClient:
         return buf.getvalue()
 
     @retry(
-        stop=stop_after_attempt(3),
-        wait=wait_exponential(multiplier=1, min=1, max=8),
-        retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
+        stop=stop_after_attempt(4),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception_type((
+            httpx.TimeoutException,
+            httpx.ConnectError,
+            STTRateLimitRetry,
+        )),
         reraise=True,
     )
     async def _call_api(self, wav_bytes: bytes, language_code: str) -> dict:
@@ -133,6 +147,24 @@ class SarvamSTTClient:
 
             latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
+            if response.status_code == 429:
+                body_preview = response.text[:200] if response.text else "empty"
+                retry_after = response.headers.get("Retry-After")
+                try:
+                    retry_after_seconds = float(retry_after) if retry_after else 20.0
+                except ValueError:
+                    retry_after_seconds = 20.0
+                logger.warning(
+                    "stt_rate_limited_retrying",
+                    latency_ms=latency_ms,
+                    body=body_preview,
+                    retry_after_seconds=retry_after_seconds,
+                )
+                raise STTRateLimitRetry(
+                    body=body_preview,
+                    retry_after_seconds=retry_after_seconds,
+                )
+
             if response.status_code != 200:
                 body_preview = response.text[:200] if response.text else "empty"
                 logger.error(
@@ -158,7 +190,7 @@ class SarvamSTTClient:
             )
             return data
 
-        except (httpx.TimeoutException, httpx.ConnectError):
+        except (httpx.TimeoutException, httpx.ConnectError, STTRateLimitRetry):
             # Let tenacity retry these
             raise
         except STTError:
@@ -205,6 +237,15 @@ class SarvamSTTClient:
 
         language_code = self._validate_language(language_hint)
 
+        now = time.time()
+        if now < self._rate_limited_until:
+            retry_after = round(self._rate_limited_until - now, 1)
+            raise STTError(
+                message="Speech recognition is temporarily rate limited. Please try again in a few seconds.",
+                code="STT_RATE_LIMITED",
+                details={"retry_after_seconds": retry_after},
+            )
+
         # Check if audio is already WAV (starts with RIFF header)
         if audio_bytes[:4] == b"RIFF":
             wav_bytes = audio_bytes
@@ -212,7 +253,31 @@ class SarvamSTTClient:
             wav_bytes = self._pcm_to_wav(audio_bytes)
 
         start = time.perf_counter()
-        data = await self._call_api(wav_bytes, language_code)
+        try:
+            data = await self._call_api(wav_bytes, language_code)
+        except STTRateLimitRetry as exc:
+            cooldown = max(10.0, min(exc.retry_after_seconds, 60.0))
+            self._rate_limited_until = time.time() + cooldown
+            logger.warning(
+                "stt_rate_limited_circuit_open",
+                cooldown_seconds=cooldown,
+                body=exc.body,
+            )
+            raise STTError(
+                message="Speech recognition is temporarily rate limited. Please try again in a few seconds.",
+                code="STT_RATE_LIMITED",
+                details={
+                    "provider": "sarvam",
+                    "retry_after_seconds": cooldown,
+                    "body": exc.body,
+                },
+            )
+        except (httpx.TimeoutException, httpx.ConnectError) as exc:
+            raise STTError(
+                message=f"STT network request failed: {exc}",
+                code="STT_NETWORK_ERROR",
+                details={"error_type": type(exc).__name__},
+            )
         total_ms = round((time.perf_counter() - start) * 1000, 2)
 
         # Parse response

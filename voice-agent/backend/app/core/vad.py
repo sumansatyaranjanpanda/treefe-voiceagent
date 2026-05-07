@@ -25,6 +25,36 @@ from app.logger import get_logger
 logger = get_logger(__name__)
 
 
+# ── Pre-load Silero VAD model once at import time ────────────────────────
+# torch.hub.load blocks for 3-7s on CPU — doing it per-session freezes the
+# async event loop. Load once here; SessionVAD instances borrow this model.
+_SILERO_MODEL = None
+_SILERO_TORCH = None
+
+try:
+    import torch as _torch
+
+    _torch.set_num_threads(1)
+    logger.info("loading_silero_vad")
+    _model, _ = _torch.hub.load(
+        repo_or_dir="snakers4/silero-vad",
+        model="silero_vad",
+        force_reload=False,
+        onnx=False,
+        trust_repo=True,
+    )
+    _model.eval()
+    _SILERO_MODEL = _model
+    _SILERO_TORCH = _torch
+    logger.info("silero_vad_loaded")
+except Exception as _exc:
+    logger.warning(
+        "silero_vad_load_failed_using_energy_fallback",
+        error=str(_exc),
+        error_type=type(_exc).__name__,
+    )
+
+
 # ── Hysteresis thresholds for energy-based VAD ───────────────────────────
 # Two thresholds prevent noise oscillation:
 #   - To START speech, RMS must exceed _SPEECH_START_RMS (high bar)
@@ -89,32 +119,15 @@ class SessionVAD:
 
         self.reset()
 
-        # Try Silero — fall back to energy if anything fails
-        self._use_energy_fallback = False
-        self._model = None
-        try:
-            import torch
-
-            torch.set_num_threads(1)
-            logger.info("loading_silero_vad")
-            model, utils = torch.hub.load(
-                repo_or_dir="snakers4/silero-vad",
-                model="silero_vad",
-                force_reload=False,
-                onnx=False,
-                trust_repo=True,
-            )
-            self._model = model
-            self._model.eval()
-            self._torch = torch
-            logger.info("silero_vad_loaded")
-        except Exception as exc:
-            logger.warning(
-                "silero_vad_load_failed_using_energy_fallback",
-                error=str(exc),
-                error_type=type(exc).__name__,
-            )
+        # Borrow the module-level pre-loaded Silero model (loaded at import time).
+        # This avoids blocking the async event loop on every new WebSocket connection.
+        if _SILERO_MODEL is not None:
+            self._use_energy_fallback = False
+            self._model = _SILERO_MODEL
+            self._torch = _SILERO_TORCH
+        else:
             self._use_energy_fallback = True
+            self._model = None
 
     def reset(self) -> None:
         """Clear the audio buffer and reset all internal state."""

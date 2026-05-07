@@ -17,7 +17,7 @@ import base64
 import json
 import time
 import uuid
-from typing import Any
+from typing import Any, Awaitable, Callable
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from jose import JWTError, jwt
@@ -74,13 +74,12 @@ async def _send(ws: WebSocket, msg: dict, lock: asyncio.Lock | None = None) -> N
 # ──────────────────────────────────────────────────────────────────────────────
 
 async def _run_response_pipeline(
-    ws: WebSocket,
     transcript: str,
     language_code: str,
     session_id: str,
     history: list[dict],
     turn_id: str,
-    send_lock: asyncio.Lock | None = None,
+    send: Callable[[dict], Awaitable[None]],
 ) -> str:
     """
     Full LLM→TTS pipeline for a single turn.
@@ -91,6 +90,10 @@ async def _run_response_pipeline(
       2. Pipe tokens through TTS sentence streaming
       3. Send each audio_chunk (base64) to client
       4. Send audio_done when finished
+
+    `send` is a per-turn callable that the WS handler builds; it drops
+    messages once this turn is no longer the active one (gen-gated). That
+    way a cancelled-but-not-yet-dead task can't leak audio to the client.
     """
     from app.models.messages import ServerMessageType
 
@@ -121,11 +124,11 @@ async def _run_response_pipeline(
                         (time.perf_counter() - pipeline_t0) * 1000, 1
                     )
                 full_response_tokens.append(tok)
-                await _send(ws, {
+                await send({
                     "type": ServerMessageType.LLM_CHUNK,
                     "turn_id": turn_id,
                     "text": tok,
-                }, send_lock)
+                })
                 yield tok
 
         # Stream TTS chunks
@@ -144,26 +147,27 @@ async def _run_response_pipeline(
                     llm_first_token_ms=llm_first_token_ms,
                     tts_first_audio_ms=tts_first_audio_ms,
                 )
-            await _send(ws, {
+            await send({
                 "type": ServerMessageType.TTS_CHUNK,
                 "turn_id": turn_id,
                 "audio_b64": base64.b64encode(audio_bytes).decode("ascii"),
-            }, send_lock)
+            })
 
-        await _send(ws, {
+        await send({
             "type": ServerMessageType.AUDIO_DONE,
             "turn_id": turn_id,
-        }, send_lock)
+        })
 
         return "".join(full_response_tokens)
 
     except asyncio.CancelledError:
-        # Clean interrupt — send audio_done so client knows to stop
-        await _send(ws, {
+        # Clean interrupt — send audio_done so client knows to stop.
+        # The gated send will drop this if a newer turn has already started.
+        await send({
             "type": ServerMessageType.AUDIO_DONE,
             "turn_id": turn_id,
             "cancelled": True,
-        }, send_lock)
+        })
         raise
 
 
@@ -250,6 +254,13 @@ async def voice_websocket(ws: WebSocket, token: str = "") -> None:
 
             The receive loop keeps running, so after cancellation the next audio
             chunks are processed as a fresh user query.
+
+            Two guarantees:
+              1. active_turn_id is cleared FIRST — this immediately mutes the
+                 in-flight task's gated_send wrapper, so no more tts/llm chunks
+                 from the cancelled turn can leak to the client.
+              2. We await the cancelled task (with timeout) so the next pipeline
+                 doesn't race with a still-running TTS HTTP call from the old turn.
             """
             nonlocal active_response_task, active_turn_id
 
@@ -257,18 +268,24 @@ async def voice_websocket(ws: WebSocket, token: str = "") -> None:
                 return False
 
             cancelled_turn_id = active_turn_id
-            await interrupt_mgr.interrupt()
             active_response_task = None
-            active_turn_id = None
+            active_turn_id = None  # gated_send instantly mutes the old task
 
-            if reset_vad and vad:
-                vad.reset()
-
+            # Send INTERRUPTED to frontend so it flushes the audio player.
             await _send(ws, {
                 "type": ServerMessageType.INTERRUPTED,
                 "turn_id": cancelled_turn_id,
                 "reason": reason,
             }, send_lock)
+
+            # Cancel the pipeline task and wait briefly for it to actually finish.
+            # 0.5s is enough for an in-flight Sarvam HTTP request to abort; if it
+            # genuinely hangs, gated_send already prevents leaks past this point.
+            await interrupt_mgr.interrupt_and_wait(timeout=0.5)
+
+            if reset_vad and vad:
+                vad.reset()
+
             return True
 
         def launch_response_task(
@@ -290,18 +307,27 @@ async def voice_websocket(ws: WebSocket, token: str = "") -> None:
             active_turn_id = turn_id
             pipeline_start = time.perf_counter()
 
+            # Per-turn gated send: the moment cancel_active_response or a newer
+            # turn moves active_turn_id off this turn, every send becomes a no-op.
+            # This is the source-side guard that makes "agent keeps talking after
+            # interrupt" impossible — even if the task hasn't received its
+            # CancelledError yet, its outgoing chunks die here.
+            async def gated_send(msg: dict) -> None:
+                if active_turn_id != turn_id:
+                    return
+                await _send(ws, msg, send_lock)
+
             async def _runner() -> None:
                 nonlocal active_response_task, active_turn_id
                 assistant_text: str | None = None
                 try:
                     assistant_text = await _run_response_pipeline(
-                        ws,
                         transcript_text,
                         response_language,
                         session_id,
                         response_history,
                         turn_id,
-                        send_lock,
+                        gated_send,
                     )
 
                     pipeline_ms = round(
@@ -497,7 +523,20 @@ async def voice_websocket(ws: WebSocket, token: str = "") -> None:
                         "language": detected_lang,
                     }, send_lock)
 
-                    # Save user turn to history
+                    # Fetch history BEFORE adding the current turn so that:
+                    # 1. The current question isn't duplicated (agent.py appends
+                    #    HumanMessage(transcript) again at the end of all_messages).
+                    # 2. Orphaned user turns left by interrupted responses are
+                    #    stripped — they have no paired assistant reply and cause
+                    #    malformed alternating-role sequences that confuse the LLM.
+                    HISTORY_TURN_CAP = 3
+                    history = await session_mgr.get_history(session_id)
+                    if len(history) > HISTORY_TURN_CAP * 2:
+                        history = history[-HISTORY_TURN_CAP * 2:]
+                    while history and history[-1].get("role") == "user":
+                        history = history[:-1]
+
+                    # Save user turn to history (after fetching, not before)
                     await session_mgr.add_turn(
                         session_id, "user", transcript_text, detected_lang,
                         latency_ms=stt_ms,
@@ -505,15 +544,6 @@ async def voice_websocket(ws: WebSocket, token: str = "") -> None:
 
                     # Send thinking indicator
                     await _send(ws, {"type": ServerMessageType.THINKING}, send_lock)
-
-                    # Fetch history for LLM context
-                    # Cap to last N turns (= 2N messages) to keep context lean.
-                    # Older turns are still in DB for archival; just not in
-                    # the live LLM prompt.
-                    HISTORY_TURN_CAP = 3
-                    history = await session_mgr.get_history(session_id)
-                    if len(history) > HISTORY_TURN_CAP * 2:
-                        history = history[-HISTORY_TURN_CAP * 2:]
 
                     launch_response_task(
                         transcript_text=transcript_text,

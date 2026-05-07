@@ -30,29 +30,18 @@ export default function Home() {
     queueAudioChunk, stop: stopPlayer, amplitude: speakerAmplitude,
   } = useAudioPlayer();
 
-  // ── Client-side barge-in (with echo-feedback guards) ────────────────────
-  // PROBLEM: when the agent's voice plays through speakers, the mic picks it
-  // up. Without protection, our local VAD interprets that as the USER talking
-  // and triggers self-interrupt — agent talks itself into silence.
-  //
-  // THREE-LAYER GUARD (matches Vapi / Pipecat / Cartesia patterns):
-  //   1. Cooldown: ignore barge-in for SPEAKING_COOLDOWN_MS after agent starts
-  //      speaking — gives browser echo cancellation time to lock onto the
-  //      output signal.
-  //   2. Adaptive threshold: only barge in if mic amplitude is significantly
-  //      LOUDER than current speaker amplitude (speaker output bleeding into
-  //      mic ≈ speaker amplitude, after partial echo cancellation).
-  //   3. Throttle: 800ms cooldown between consecutive barge-ins.
-  const SPEAKING_COOLDOWN_MS = 600;
-  const BARGE_AMP_MARGIN = 0.18;     // mic must exceed speaker by this much
+  // ── Client-side barge-in guard ───────────────────────────────────────────
+  // The mic captures with echoCancellation:true, so speaker bleed is already
+  // removed at the browser level — we trust that and don't compare amplitudes.
+  // Two guards remain:
+  //   1. Cooldown: 500ms after agent starts speaking (echo-cancel lock-on time)
+  //   2. Throttle: 600ms between consecutive barge-ins
+  const SPEAKING_COOLDOWN_MS = 500;
 
   const lastBargeRef = useRef<number>(0);
   const speakingStartedAtRef = useRef<number>(0);
   const orbStateRef = useRef(orbState);
-  const speakerAmpRef = useRef(0);
-  const micAmpRef = useRef(0);
   useEffect(() => { orbStateRef.current = orbState; }, [orbState]);
-  // When transitioning into 'speaking', mark the start time for cooldown.
   useEffect(() => {
     if (orbState === 'speaking') {
       speakingStartedAtRef.current = performance.now();
@@ -62,19 +51,11 @@ export default function Home() {
   const handleLocalSpeechActivity = useCallback(() => {
     if (orbStateRef.current !== 'speaking') return;
     const now = performance.now();
-
-    // Layer 1: cooldown after agent starts speaking
+    // Cooldown: give echo cancellation time to lock onto the output signal
     if (now - speakingStartedAtRef.current < SPEAKING_COOLDOWN_MS) return;
-
-    // Layer 2: mic must be clearly louder than agent's own audio bleed
-    const micAmp = micAmpRef.current;
-    const spkAmp = speakerAmpRef.current;
-    if (micAmp < spkAmp + BARGE_AMP_MARGIN) return;
-
-    // Layer 3: throttle
-    if (now - lastBargeRef.current < 800) return;
+    // Throttle: avoid double-firing
+    if (now - lastBargeRef.current < 600) return;
     lastBargeRef.current = now;
-
     stopPlayer();
     sendInterrupt();
   }, [stopPlayer, sendInterrupt]);
@@ -82,10 +63,6 @@ export default function Home() {
   const {
     startCapture, stopCapture, amplitude: micAmplitude, error: micError,
   } = useAudioCapture(sendAudio, { onSpeechActivity: handleLocalSpeechActivity });
-
-  // Mirror amplitudes into refs so handleLocalSpeechActivity reads fresh values
-  useEffect(() => { micAmpRef.current = micAmplitude; }, [micAmplitude]);
-  useEffect(() => { speakerAmpRef.current = speakerAmplitude; }, [speakerAmplitude]);
 
   // Auto-create a guest user on load.
   useEffect(() => {

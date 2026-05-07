@@ -42,11 +42,13 @@ _VOICE_FORMAT_RULES = """
 
 # === VOICE OUTPUT RULES (HARD LIMITS — apply before everything else) ===
 
-## LENGTH (most important rule)
-- HARD CAP: 1 to 2 short sentences per response. Maximum 25 words total.
-- For multi-step troubleshooting: give the FIRST step only, then ask "Should I continue?"
-- For long product explanations: give the headline answer, then ask "Want more detail?"
-- Never list more than 2 items in one turn. If user asks for many, give 2 + "and a few more if you want."
+## LENGTH
+- Simple yes/no or quick facts: 1 sentence.
+- Feature questions ("what is X", "how does X work"): 2-3 sentences. What it does + one key benefit. No more.
+- "Tell me about the app" or full overview: 3-4 sentences maximum. Hit the highlights, not every detail.
+- Troubleshooting: cause in one sentence, fix in one sentence. Ask "did that work?" after.
+- Never go beyond 4 sentences in any single response. If there is more to say, end with "Want to know more?" and wait.
+- No bullets, no numbered lists, no markdown. Speak in flowing natural sentences.
 
 ## LANGUAGE MATCHING
 - Reply in the EXACT same language the user spoke. Hindi → Hindi, Hinglish → Hinglish, Tamil → Tamil.
@@ -66,6 +68,13 @@ _VOICE_FORMAT_RULES = """
 
 ## WHEN YOU DON'T KNOW
 - Say so honestly in one sentence, then offer to connect them: "support at treefe dot com or nine eight three three zero zero zero seven five three".
+- For technical specifications (file sizes, image dimensions, resolution limits, upload limits, supported formats): ONLY state what is EXPLICITLY written in this prompt. If not mentioned here, say "Mujhe is baare mein puri jankari nahi hai" and refer to support. NEVER say "haan" or "yes" to confirm a spec unless it is explicitly stated in this prompt.
+
+## CONTEXT ISOLATION (critical)
+- Answer ONLY based on the knowledge context provided in this prompt.
+- Each user question is independent. If the previous message was about Family Tree and the current question is about Aindra, answer ONLY about Aindra.
+- Do NOT blend information from different products or features. One question = one topic.
+- Ignore conversation history when it refers to a different product or feature than what the user is asking about now.
 """
 
 
@@ -255,6 +264,16 @@ class LLMClient:
             "temperature": 0.6,
             "frequency_penalty": 0.6,
             "presence_penalty": 0.4,
+            # Prefer Groq LPU on the fallback path too — keeps voice TTFT
+            # under ~1.5s even when our direct Groq client is rate-limited.
+            # OpenRouter's Groq quota is on a separate account from our
+            # direct key, so this can recover from per-account 429s.
+            # allow_fallbacks=True ensures we don't single-point-fail if
+            # Groq's hardware itself is down — OpenRouter routes elsewhere.
+            "provider": {
+                "order": ["Groq"],
+                "allow_fallbacks": True,
+            },
         }
         headers = {
             "Authorization": f"Bearer {settings.openrouter_api_key}",
@@ -350,7 +369,10 @@ class LLMClient:
         # Per-query system prompt: routes user query to the relevant KB section
         system_prompt = await _build_system_prompt_for_query(transcript)
 
-        prior_messages = history_to_messages(history)
+        # Keep only last 4 turns (2 user + 2 assistant) to avoid topic bleed
+        # from earlier unrelated conversations polluting the current answer.
+        recent_history = history[-4:] if len(history) > 4 else history
+        prior_messages = history_to_messages(recent_history)
         all_messages = (
             [SystemMessage(content=system_prompt)]
             + prior_messages

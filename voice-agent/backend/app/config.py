@@ -36,13 +36,16 @@ class Settings(BaseSettings):
     # --- LLM Models ---
     # Primary: Groq LPU — lowest TTFT (~400ms), best for voice
     primary_model: str = "llama-3.3-70b-versatile"
-    # Fallback: OpenRouter — broad model catalogue when Groq unavailable
-    fallback_model: str = "meta-llama/llama-3.1-8b-instruct"
+    # Fallback: OpenRouter routed to Groq LPU (provider.order in llm.py).
+    # Same model class as primary (70B) so quality doesn't drop on failover.
+    # If Groq is unavailable, OpenRouter falls back to other providers
+    # (DeepInfra/Together) automatically — see allow_fallbacks in llm.py.
+    fallback_model: str = "meta-llama/llama-3.3-70b-instruct"
 
     # --- Knowledge Base ---
     # Markdown file containing company knowledge — loaded into system prompt at startup.
     # Edit the file and restart the backend to refresh the agent's knowledge.
-    kb_file_path: str = r"c:\Users\rajap\treefeni\Identityy_VoiceAgent_KnowledgeBase_v1.md"
+    kb_file_path: str = r"c:\Users\rajap\treefeni\identityy_knowledge_base.md"
 
     # --- Infrastructure ---
     redis_url: str = "redis://localhost:6379"
