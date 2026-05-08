@@ -1,13 +1,18 @@
 """
 Structured logging setup using structlog.
 
-Provides JSON rendering in production and colored console output
-in development. All loggers are automatically bound with request_id
-context when available.
+Two parallel outputs:
+  - Console (stdout): colored, human-readable for dev
+  - File (logs/backend.log): plain text in dev / JSON in prod, UTF-8
+
+Writing the file directly from Python avoids PowerShell's broken
+stderr-redirect / UTF-16-default behaviour. Uvicorn's own loggers
+propagate to root and land in both outputs too.
 """
 
 import logging
 import sys
+from pathlib import Path
 
 import structlog
 
@@ -16,14 +21,17 @@ from app.config import get_settings
 
 def setup_logging() -> None:
     """
-    Configure structlog and stdlib logging.
+    Configure structlog and stdlib logging with console + file handlers.
 
-    In production: JSON output for machine parsing.
-    In development: colored, human-readable console output.
+    Console handler renders colored output for the terminal.
+    File handler writes plain text (UTF-8) so the analyzer script can parse it.
     """
     settings = get_settings()
+    log_level = getattr(logging, settings.log_level.upper(), logging.INFO)
 
-    # Shared processors for all environments
+    # Shared processors that build the event dict inside structlog.
+    # The final renderer is applied PER HANDLER below via ProcessorFormatter,
+    # so console can be colored while the file stays plain.
     shared_processors: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_logger_name,
@@ -32,20 +40,14 @@ def setup_logging() -> None:
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.UnicodeDecoder(),
+        structlog.processors.format_exc_info,
     ]
-
-    if settings.is_production:
-        # Production: JSON lines for log aggregation
-        renderer: structlog.types.Processor = structlog.processors.JSONRenderer()
-    else:
-        # Development: colorful, readable output
-        renderer = structlog.dev.ConsoleRenderer(colors=True)
 
     structlog.configure(
         processors=[
             *shared_processors,
-            structlog.processors.format_exc_info,
-            renderer,
+            # Hand off to stdlib so each handler can render differently
+            structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
         ],
         wrapper_class=structlog.stdlib.BoundLogger,
         context_class=dict,
@@ -53,13 +55,37 @@ def setup_logging() -> None:
         cache_logger_on_first_use=True,
     )
 
-    # Configure stdlib logging level
-    log_level = getattr(logging, settings.log_level.upper(), logging.INFO)
-    logging.basicConfig(
-        format="%(message)s",
-        stream=sys.stdout,
-        level=log_level,
+    # ── Console handler: colored, human-readable ──────────────────────────────
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setFormatter(
+        structlog.stdlib.ProcessorFormatter(
+            processor=structlog.dev.ConsoleRenderer(colors=True),
+        )
     )
+
+    # ── File handler: UTF-8, plain text (or JSON in prod) ─────────────────────
+    log_dir = Path("logs")
+    log_dir.mkdir(exist_ok=True)
+    file_handler = logging.FileHandler(
+        log_dir / "backend.log",
+        mode="a",
+        encoding="utf-8",
+    )
+    file_renderer: structlog.types.Processor = (
+        structlog.processors.JSONRenderer()
+        if settings.is_production
+        else structlog.dev.ConsoleRenderer(colors=False)
+    )
+    file_handler.setFormatter(
+        structlog.stdlib.ProcessorFormatter(processor=file_renderer)
+    )
+
+    # Configure root logger — uvicorn and other libraries propagate here too.
+    root = logging.getLogger()
+    root.handlers.clear()
+    root.addHandler(console_handler)
+    root.addHandler(file_handler)
+    root.setLevel(log_level)
 
 
 # Run setup on module import

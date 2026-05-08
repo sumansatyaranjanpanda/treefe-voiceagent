@@ -37,6 +37,19 @@ def create_app() -> FastAPI:
     """
     settings = get_settings()
 
+    # Fail-fast: refuse to boot if required API keys are missing.
+    # Why: a silently-empty key results in 403 spam on every request, only
+    # discovered when a user tries to talk. Better to crash loudly at start.
+    missing = settings.missing_required_keys()
+    if missing:
+        from app.config import _ENV_PATH
+        msg = (
+            f"Missing required API keys: {missing}. "
+            f"Check {_ENV_PATH} (must be UTF-8 without BOM)."
+        )
+        logger.error("startup_config_invalid", missing_keys=missing, env_path=str(_ENV_PATH))
+        raise RuntimeError(msg)
+
     application = FastAPI(
         title="Voice Agent API",
         description="Real-time multilingual voice agent powered by Sarvam AI, OpenRouter, and Groq",
@@ -165,8 +178,11 @@ def create_app() -> FastAPI:
     # --- Routers ---
     from app.api.auth import router as auth_router
     from app.api.voice import router as voice_router
+    from app.api.realtime_test import router as realtime_test_router
     application.include_router(auth_router)
     application.include_router(voice_router)
+    # Test rig for gpt-realtime-2 evaluation — isolated from production pipeline.
+    application.include_router(realtime_test_router)
 
     return application
 

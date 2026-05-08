@@ -6,17 +6,26 @@ to all configuration values via a cached singleton.
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Absolute path so .env loads regardless of CWD (uvicorn launched from anywhere).
+# config.py lives at backend/app/config.py, so .env is two levels up.
+_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+
+# Keys that MUST be set for the app to function. Empty values = fail-fast at boot.
+REQUIRED_API_KEYS: tuple[str, ...] = ("sarvam_api_key", "groq_api_key")
 
 
 class Settings(BaseSettings):
     """Voice Agent application settings."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
+        env_file=_ENV_PATH,
+        # utf-8-sig strips a BOM if some editor reintroduces one — defense in depth.
+        env_file_encoding="utf-8-sig",
         case_sensitive=False,
         extra="ignore",
     )
@@ -25,6 +34,9 @@ class Settings(BaseSettings):
     sarvam_api_key: str = ""
     groq_api_key: str = ""
     openrouter_api_key: str = ""
+    # Used ONLY by the /api/realtime test rig — not part of the production
+    # voice pipeline. Safe to leave unset if not testing gpt-realtime-2.
+    openai_api_key: str = ""
 
     # --- Sarvam Endpoints ---
     sarvam_stt_url: str = "https://api.sarvam.ai/speech-to-text"
@@ -70,16 +82,20 @@ class Settings(BaseSettings):
     # Silence required to declare end-of-utterance.
     # 400ms = snappy, conversational. Combined with hysteresis (in vad.py)
     # this still forgives short "umm" pauses without dragging.
-    vad_silence_threshold_ms: int = 400
+    vad_silence_threshold_ms: int = 800
     # Confirmation: require N ms of consecutive speech before declaring speech_start.
     # Filters single-spike noise (key clicks, door slams).
-    vad_speech_start_confirm_ms: int = 200
+    vad_speech_start_confirm_ms: int = 150
     # Reject utterances shorter than this — likely noise / cough / breath.
-    vad_min_utterance_ms: int = 400
+    vad_min_utterance_ms: int = 300
 
     # --- Rate Limiting ---
     rate_limit_requests: int = 60
     rate_limit_window_seconds: int = 60
+
+    def missing_required_keys(self) -> list[str]:
+        """Return list of REQUIRED_API_KEYS that are unset/empty."""
+        return [k for k in REQUIRED_API_KEYS if not getattr(self, k, "").strip()]
 
     @property
     def is_production(self) -> bool:

@@ -12,9 +12,23 @@ const LOCAL_VAD_THRESHOLD = 0.04;
 // Filters single-spike noise (clicks, pops).
 const LOCAL_VAD_CONFIRM_CHUNKS = 2;
 
+// Stricter thresholds applied while the agent is speaking. Browser EC
+// removes most speaker bleed but residual echo can still clear the idle
+// threshold; this gate ensures only genuine human speech (louder, longer)
+// triggers a barge-in during agent playback.
+const LOCAL_VAD_THRESHOLD_GATED = 0.10;
+const LOCAL_VAD_CONFIRM_CHUNKS_GATED = 5;  // ~125ms sustained vs ~50ms idle
+
 interface UseAudioCaptureOptions {
   /** Fires when local VAD detects sustained user speech. Used for barge-in. */
   onSpeechActivity?: () => void;
+  /**
+   * Returns true if the agent is currently speaking. When true, the hook
+   * applies stricter VAD thresholds to reject residual echo from the speaker.
+   * Pass a function (not a boolean) so the audio-processor closure always
+   * sees the latest value without re-creating the processor.
+   */
+  getAgentSpeaking?: () => boolean;
 }
 
 export function useAudioCapture(
@@ -35,6 +49,12 @@ export function useAudioCapture(
   const onSpeechActivityRef = useRef(options.onSpeechActivity);
   useEffect(() => { onSpeechActivityRef.current = options.onSpeechActivity; },
             [options.onSpeechActivity]);
+
+  // Same ref-mirror pattern for the agent-speaking getter — keeps the audio
+  // processor closure reading the latest value without being re-created.
+  const getAgentSpeakingRef = useRef(options.getAgentSpeaking);
+  useEffect(() => { getAgentSpeakingRef.current = options.getAgentSpeaking; },
+            [options.getAgentSpeaking]);
 
   const startCapture = useCallback(async () => {
     try {
@@ -74,9 +94,19 @@ export function useAudioCapture(
 
         // ── Local VAD: instant barge-in detection ─────────────────────────
         // Used by parent to stop TTS the moment user starts talking.
-        if (rms >= LOCAL_VAD_THRESHOLD) {
+        // Two-mode thresholds: while agent is speaking, demand louder and
+        // longer signal so residual speaker echo doesn't trigger a false barge-in.
+        const agentSpeaking = getAgentSpeakingRef.current?.() ?? false;
+        const threshold = agentSpeaking
+          ? LOCAL_VAD_THRESHOLD_GATED
+          : LOCAL_VAD_THRESHOLD;
+        const confirmTarget = agentSpeaking
+          ? LOCAL_VAD_CONFIRM_CHUNKS_GATED
+          : LOCAL_VAD_CONFIRM_CHUNKS;
+
+        if (rms >= threshold) {
           consecutiveLoudChunks++;
-          if (consecutiveLoudChunks === LOCAL_VAD_CONFIRM_CHUNKS) {
+          if (consecutiveLoudChunks === confirmTarget) {
             onSpeechActivityRef.current?.();
           }
         } else {

@@ -61,8 +61,8 @@ except Exception as _exc:
 #   - To END speech (silence), RMS must drop below _SPEECH_CONTINUE_RMS
 #   - In the gap, current state is preserved (= "continued speech" if speaking)
 # This is how production VAD (WebRTC, Silero) avoids false re-triggers.
-_SPEECH_START_RMS = 500.0      # need this to BEGIN speech
-_SPEECH_CONTINUE_RMS = 220.0   # below this = real silence (when in speech)
+_SPEECH_START_RMS = 280.0      # need this to BEGIN speech
+_SPEECH_CONTINUE_RMS = 130.0   # below this = real silence (when in speech)
 
 # Periodic RMS sampling for tuning (logged once every ~3 seconds)
 _RMS_LOG_INTERVAL_CHUNKS = 30

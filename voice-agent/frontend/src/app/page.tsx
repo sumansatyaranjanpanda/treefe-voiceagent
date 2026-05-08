@@ -62,7 +62,12 @@ export default function Home() {
 
   const {
     startCapture, stopCapture, amplitude: micAmplitude, error: micError,
-  } = useAudioCapture(sendAudio, { onSpeechActivity: handleLocalSpeechActivity });
+  } = useAudioCapture(sendAudio, {
+    onSpeechActivity: handleLocalSpeechActivity,
+    // Tell the capture hook when the agent is speaking so it raises its
+    // VAD threshold and rejects residual echo as a "barge-in" trigger.
+    getAgentSpeaking: () => orbStateRef.current === 'speaking',
+  });
 
   // Auto-create a guest user on load.
   useEffect(() => {
