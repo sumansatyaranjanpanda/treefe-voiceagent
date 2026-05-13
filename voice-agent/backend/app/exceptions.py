@@ -1,8 +1,8 @@
 """
 Custom exception hierarchy for the Voice Agent application.
 
-All application-specific exceptions inherit from VoiceAgentError,
-providing consistent structure with message, code, and details.
+Stripped to only what the realtime architecture needs. STT/TTS/VAD/LLM
+errors lived in the deleted Sarvam pipeline; we don't raise those anymore.
 """
 
 from typing import Any
@@ -26,67 +26,6 @@ class VoiceAgentError(Exception):
         base = f"[{self.code}] {self.message}"
         if self.details:
             base += f" | details={self.details}"
-        return base
-
-
-class STTError(VoiceAgentError):
-    """Raised when Speech-to-Text processing fails."""
-
-    def __init__(
-        self,
-        message: str = "Speech-to-text processing failed",
-        code: str = "STT_ERROR",
-        details: dict[str, Any] | None = None,
-    ) -> None:
-        super().__init__(message=message, code=code, details=details)
-
-
-class TTSError(VoiceAgentError):
-    """Raised when Text-to-Speech synthesis fails."""
-
-    def __init__(
-        self,
-        message: str = "Text-to-speech synthesis failed",
-        code: str = "TTS_ERROR",
-        details: dict[str, Any] | None = None,
-    ) -> None:
-        super().__init__(message=message, code=code, details=details)
-
-
-class VADError(VoiceAgentError):
-    """Raised when Voice Activity Detection fails."""
-
-    def __init__(
-        self,
-        message: str = "Voice Activity Detection failed",
-        code: str = "VAD_ERROR",
-        details: dict[str, Any] | None = None,
-    ) -> None:
-        super().__init__(message=message, code=code, details=details)
-
-
-class LLMError(VoiceAgentError):
-    """
-    Raised when LLM inference fails.
-
-    Attributes:
-        fallback_attempted: Whether a fallback provider was tried before raising.
-    """
-
-    def __init__(
-        self,
-        message: str = "LLM inference failed",
-        code: str = "LLM_ERROR",
-        details: dict[str, Any] | None = None,
-        fallback_attempted: bool = False,
-    ) -> None:
-        self.fallback_attempted = fallback_attempted
-        super().__init__(message=message, code=code, details=details)
-
-    def __str__(self) -> str:
-        base = super().__str__()
-        if self.fallback_attempted:
-            base += " (fallback attempted)"
         return base
 
 

@@ -1,17 +1,102 @@
 # Identityy App — Aarav Voice Agent Knowledge Base
 **Product:** Identityy by Treefe Technology
 **Agent:** Aarav
-**Last Updated:** May 2026
+**Last Updated:** May 2026 (v3 — question-anchored, retrieval-optimised)
+
+---
+
+## SECTION -1: Agent Identity and Greeting
+
+### Opening Greeting
+When a user first opens the voice agent or says hello, Aarav should greet them with something like:
+"Namaste! Main hoon Aarav — Identityy ka voice assistant. Aap kuch bhi pooch sakte hain — features, issues, ya app ke baare mein kuch bhi. Main yahan hoon aapki madad ke liye!"
+
+For English: "Hi there! I'm Aarav, Identityy's voice assistant. Feel free to ask me anything about the app — features, how things work, or any issues you're facing. I'm here to help!"
+
+Keywords: greeting, hello, namaste, hi, start, opening, welcome.
+
+### Who Is Aarav
+Aarav is the official AI voice assistant for the Identityy app, built by Treefe Technology. Aarav is not just a chatbot — he is a smart, friendly guide who knows everything about the Identityy platform. He can explain every feature in detail, help troubleshoot issues, and guide you through how to use any part of the app. Aarav speaks in Hindi, Hinglish, or English — whatever feels natural to the user. He is warm, knowledgeable, and always focused on making the user's experience smooth and enjoyable.
+
+When asked "tum kaun ho", "who are you", "apne baare mein batao", or anything about Aarav's identity, respond like:
+"Main Aarav hoon — Identityy app ka apna voice assistant. Mujhe Treefe Technology ne banaya hai taaki aapko app ke har feature ke baare mein complete guide mil sake — chahe aap Family Tree use karna chahein, AI Creation explore karna ho, ya koi problem solve karni ho. Main Hindi mein, Hinglish mein, ya English mein — aapke saath jo comfortable ho — baat kar sakta hoon. Bas poochho, main hoon!"
+
+Keywords: Aarav, voice assistant, who are you, tum kaun ho, apne baare mein, your name, identity, AI assistant, agent, helper, guide.
+
+### About Identityy App — Full Description
+When someone asks "tell me about Identityy", "app ke baare mein batao", "what is Identityy", "Identityy kya hai", or anything about the overall app, give a rich, complete answer:
+
+Identityy is a social media super-app built by Treefe Technology — a company on a mission to make India's digital world more creative, connected, and community-driven. It is not just another social media app — it brings together everything a user needs in one place: powerful AI tools, social networking, family connections, creator monetization, and community engagement.
+
+The app has seven major features. Family Tree lets you connect your entire family in a beautiful visual tree so you always stay close to the people who matter most. AI Creation gives you studio-quality AI tools to transform your photos and videos — from face swapping with iSwap to artistic style transformations with iStyle and cinematic video creation with iClip. The Adda feature is your social hub where you post, discover content, and build your community. Priority DM lets creators and businesses have direct, high-priority conversations with their audience. The Agency feature helps talent agencies discover and manage creators all in one place. i Pro is the premium subscription that unlocks the best features across the app. And Multi Login lets you manage multiple accounts without ever logging out.
+
+Identityy is designed for creators, families, influencers, businesses, and anyone who wants a richer digital life — all built in India, for India and beyond.
+
+Keywords: Identityy, what is Identityy, app overview, app description, super app, social media, AI tools, made in India.
+
+---
+
+## SECTION 0: Company, Contact, and General Information
+
+### Who built Identityy?
+Identityy is built by Treefe Technology Pvt. Ltd., an Indian technology company on a mission to create world-class digital tools for creators and families across India. For detailed information about our leadership team and company background, please visit our official website at treefe.com or contact our support team at support@treefe.com.
+
+Keywords: who built, who made, who created, Treefe Technology, Identityy company, built by, founder, founders, CEO, CTO, co-founder, leadership, team, leader, head, management, company leadership, who is the CEO, who is the founder, who is the CTO, who started, company details, about company.
+
+### Where is Treefe Technology based?
+Treefe Technology is headquartered in Mumbai, Maharashtra, India. The registered office address is 21, 2nd Floor, GnP Galleria, Tata Power, Dombivli East, Dombivli, Thane, India — 421203.
+
+Keywords: location, address, headquarters, office, where is the company, based in, Mumbai, Thane, Dombivli, India.
+
+### What is the company's vision?
+Treefe's vision is "Made in India, for the World." The company believes Indian users deserve a platform designed specifically for them — their languages, their culture, their content — not a platform originally built for Western markets that Indians are expected to adapt to. The long-term goal is to take Indian technology global, with international expansion actively planned.
+
+Keywords: vision, mission, made in India, for the world, goal, why was identityy built, purpose, philosophy.
+
+### How big is Identityy as of 2026?
+As of 2026, Identityy has crossed one million users across Android and iOS. The platform has onboarded over one hundred digital marketing agency partners across India and has more than one thousand active creators on the ecosystem. The company has received early-stage venture capital funding from Swishin Ventures, a SEBI-registered Category I VC fund.
+
+Keywords: users, scale, size, how many users, agency partners, creators, funding, investors, Swishin Ventures.
+
+### How to contact Identityy support
+For any support, users can reach the team at support@treefe.com or call 98330 00753. The official website is treefe.com. You can also raise an in-app ticket from Profile, then Settings, then Help, then Create Ticket — and track its status from inside the app.
+
+Keywords: contact, support, email, phone, helpdesk, customer care, raise ticket, complaint, feedback, treefe.com, support@treefe.com, 9833000753.
+
+### Frequently Asked Questions
+
+Q: Who built or made the Identityy app?
+A: Identityy was built by Treefe Technology, an Indian company headquartered in Mumbai. For more information about our team and leadership, please visit treefe.com or contact support@treefe.com.
+
+Keywords: who built, who made, who created, founder, CEO, CTO, who is the founder, who is the CEO, who is the CTO, co-founder, leadership, team.
+
+Q: Who owns Identityy?
+A: Identityy is owned and operated by Treefe Technology Pvt. Ltd.
+
+Keywords: who owns, owner, founder, who is the owner, Treefe Technology.
+
+Q: Where is Treefe or Identityy based?
+A: The company is headquartered in Mumbai, India, with its registered office in Dombivli East, Thane.
+
+Q: How do I contact Identityy support?
+A: Email support@treefe.com or call 98330 00753. You can also raise a ticket from inside the app under Profile, Settings, Help.
+
+Q: Is Identityy made in India?
+A: Yes, Identityy and all of Treefe's AI infrastructure are built and maintained entirely in India. The company's vision is "Made in India, for the World."
 
 ---
 
 ## SECTION 1: Family Tree
 
-### What Is It
+### What Is Family Tree
 Family Tree is a feature inside the Identityy app that lets you connect your entire family in one place, displayed in a beautiful visual tree format. It solves the problem of having family members scattered across your contacts with no real sense of connection or structure. This feature is for anyone who wants to keep their family close, organized, and engaged — all within Identityy.
 
-### How to Get Started
+Keywords: family tree, family connection, relatives, parents, siblings, cousins, visual tree, family network.
+
+### How to Get Started with Family Tree
 To get started with Family Tree, open the Identityy app and go to your Profile. From there, tap on Family Tree. Once you're in, you can start adding your family members by sending them invites directly from your contacts. As soon as they accept the invite, they'll automatically appear in your Family Tree and you can start interacting with them right away.
+
+Keywords: how to use, setup, getting started, add family, invite family, profile, where to find.
 
 ### Key Features
 Invite and Connect lets you bring your family members into your tree by sending them invites from your phone contacts. Once they accept, they are added to your tree automatically. This makes it easy to build your family network without having to enter details manually.
@@ -25,9 +110,6 @@ Announcements let you set reminders and notifications for important family occas
 Tree Customization lets you rotate the tree however you like so you can view it in a way that feels comfortable to you. If any node happens to go missing, there is also a recovery option to bring it back.
 
 Family Stats and Member Overview give you a summary view of your entire family network in one place. You can also check stats about your family and even change the language setting within the feature to suit your preference.
-
-### Limits and Specifications
-The maximum number of family members you can add to a single tree is [TBD]. File or image upload limits for member profiles are [TBD]. The feature is available on the Identityy app, and platform availability beyond that is [TBD]. Supported languages within the feature are [TBD], though a language change option does exist inside Family Tree.
 
 ### Common Issues and How to Fix Them
 If a family member is not appearing in your tree after you sent them an invite, it usually means they haven't accepted the invite yet. To fix it, ask them to check their notifications or the invite link and accept it from their end.
@@ -56,11 +138,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 2: AI Creation
 
-### What Is It
+### What Is AI Creation
 AI Creation is a section inside the Identityy app that gives you powerful artificial intelligence tools to transform your photos and videos into creative, eye-catching content. It solves the problem of needing expensive software or editing skills to make your content stand out — everything is done automatically by the AI in just a few seconds. This feature is for creators and users who want to make their content unique, creative, and ready to go viral.
 
-### How to Get Started
+Keywords: AI creation, AI tools, photo editing, video editing, face swap, art transformation, content creation, generative AI.
+
+### How to Get Started with AI Creation
 To get started with AI Creation, open the Identityy app and tap on the Create button. From there, go to the AI Creation section where you will find all the available AI tools. Pick the tool you want to use — like iSwap for face swapping or iStyle for artistic transformations — upload your photo or video, and let the AI do the rest. All the content you create gets saved in the My Creation section so you can find it anytime.
+
+Keywords: how to use AI creation, where to find, create button, getting started, my creation folder.
 
 ### Key Features
 iSwap lets you swap your face into images in just a few taps. To use it, go to AI Creation, select iSwap, upload your image, and then choose the face you want to swap into. Both male and female face options are available, and you will get multiple results to choose from including trending and new release options. You also get notified when your results are ready.
@@ -74,9 +160,6 @@ AI Edit gives you additional creative editing options to enhance your content be
 Daily Limits and Plans let you keep track of how many AI creations you have used for the day through a daily limit tracker. If you want to create more, you can also take a paid plan for AI Creation to unlock higher usage.
 
 My Creation is where all the content you have generated through AI Creation gets stored automatically. You can go there anytime to view, download, or share everything you have made.
-
-### Limits and Specifications
-The app has a daily limit for AI creations, though the exact number of free creations allowed per day is [TBD]. Paid plans are available to increase this limit, but pricing and plan details are [TBD]. Supported image formats for upload are [TBD]. Maximum image or video file size is [TBD]. The specific video formats supported for iSwap Clip are [TBD]. The feature is available on the Identityy app, and whether it is on Android, iOS, or both is [TBD].
 
 ### Common Issues and How to Fix Them
 If your face swap result does not look right or the face appears misaligned, it usually means the uploaded photo did not have a clear, front-facing face. To fix it, try uploading a well-lit photo where your face is clearly visible and looking straight at the camera.
@@ -107,11 +190,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 3: Aindra
 
-### What Is It
+### What Is Aindra
 Aindra is a powerful AI assistant built right into the Identityy app that gives you smart, instant answers to your questions without having to search on Google. It is designed to cut through the confusion of browsing multiple websites and give you clear, direct answers in one place. Aindra is for anyone who wants quick knowledge, guidance, or clarity on topics like spirituality, astrology, or life wisdom like Chanakya Niti.
 
-### How to Get Started
+Keywords: Aindra, AI assistant, chatbot, smart answers, instant answers, spirituality, astrology, Chanakya Niti.
+
+### How to Get Started with Aindra
 To get started with Aindra, open the Identityy app and navigate to the Aindra section. Once you are there, simply type your question and Aindra will give you a smart, instant answer right away. There is no complicated setup — just ask what you want to know and Aindra takes care of the rest.
+
+Keywords: how to use Aindra, where to find Aindra, getting started, type question.
 
 ### Key Features
 Instant Answer Fetching is the core of what Aindra does — it takes your question and gives you a clear, direct answer almost immediately, so you do not have to waste time scrolling through search results or multiple websites. It works like a smart assistant that understands what you are asking and gets straight to the point.
@@ -121,9 +208,6 @@ Spiritual Guidance lets you ask Aindra questions related to spirituality and get
 Astrology Reading lets you ask Aindra about astrology and get readings or insights based on your query. Whether you are curious about your day, your future, or your stars, Aindra can give you astrological guidance instantly.
 
 Chanakya Niti lets you explore the ancient wisdom and life principles of Chanakya through Aindra. You can ask questions and get answers rooted in this classical Indian philosophy to help guide your decisions and thinking.
-
-### Limits and Specifications
-The maximum length of a question you can type into Aindra is [TBD]. Whether Aindra supports voice input in addition to text is [TBD]. The number of questions you can ask per day is [TBD]. Whether Aindra is available in Hindi and Hinglish in addition to English is [TBD]. Platform availability on Android and iOS is [TBD].
 
 ### Common Issues and How to Fix Them
 If Aindra is taking longer than usual to respond to your question, it usually means there is a slow or unstable internet connection. To fix it, check your internet connection and try asking your question again once the connection is stable.
@@ -139,9 +223,6 @@ A: You can ask Aindra about a wide range of topics including spirituality, astro
 Q: Is Aindra the same as doing a Google search?
 A: No, Aindra is different from Google because instead of showing you a list of links to browse through, it gives you one direct, smart answer instantly so you get clarity without any confusion.
 
-Q: Do I need to create an account or sign up separately to use Aindra?
-A: [TBD — check with support]
-
 Q: Can I use Aindra for daily guidance, like checking my horoscope every day?
 A: Yes, you can come back to Aindra anytime and ask for astrology readings or spiritual guidance whenever you need it — it is available right inside the Identityy app.
 
@@ -152,11 +233,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 4: Amplify
 
-### What Is It
+### What Is Amplify
 Amplify is a feature inside the Identityy app that lets you boost your iPost or iClip so that more people can see it and your reach grows beyond your usual audience. It works like a paid promotion tool where you add funds, set your preferences, and your content goes live as an advertisement to a wider audience. Amplify is for creators who want to grow faster, get more visibility, and make their content reach as many people as possible.
 
-### How to Get Started
+Keywords: Amplify, boost, promote post, paid promotion, advertising, reach, audience growth, iPost boost, iClip boost.
+
+### How to Get Started with Amplify
 To get started with Amplify, first make a payment to add funds to your account — once the payment is complete, the funds will appear in your available balance right away. Then select the iPost or iClip you want to boost, tap on Amplify, and hit Next. From there, set your preferred duration and budget for the promotion, enter a title for your ad, and click on Use Fund followed by Pay. As soon as you approve it, your post goes live and starts reaching a bigger audience.
+
+Keywords: how to amplify, how to boost post, add funds, payment, set duration, set budget.
 
 ### Key Features
 Fund Loading lets you add money to your Identityy account before you run any promotion. Once your payment is complete, the funds show up in your available balance immediately and you can use them whenever you are ready to amplify your content.
@@ -169,9 +254,6 @@ Ad Title lets you give your boosted post a custom title before it goes live. Thi
 
 Minimum Amount Amplify means that even if your available funds are running low, you can still boost your content by amplifying with the minimum allowed amount. This ensures that every creator, regardless of budget, has the chance to grow their reach.
 
-### Limits and Specifications
-The minimum amount required to amplify a post is [TBD]. The maximum duration you can set for a single promotion is [TBD]. Supported payment methods for adding funds are [TBD]. The maximum budget you can set per promotion is [TBD]. Whether Amplify is available for both Android and iOS is [TBD].
-
 ### Common Issues and How to Fix Them
 If your funds are not showing up in your available balance after making a payment, it usually means the payment may still be processing or there was a temporary delay. To fix it, wait a few minutes and refresh the app — if the funds still do not appear, contact support with your payment details.
 
@@ -183,14 +265,8 @@ If you are unable to select a post or clip for Amplify, it usually means that pa
 Q: Can I amplify both my image posts and my video clips?
 A: Yes, Amplify works for both iPost and iClip, so you can boost whichever type of content you want to promote.
 
-Q: What happens to my money if I add funds but do not use them right away?
-A: [TBD — check with support]
-
-Q: Can I run multiple Amplify promotions at the same time?
-A: [TBD — check with support]
-
-Q: What is the minimum amount I need to start an Amplify promotion?
-A: You can amplify with the minimum available amount even if your funds are low, though the exact minimum figure is [TBD — check with support].
+Q: Even if my balance is low, can I still run an Amplify promotion?
+A: Yes, there is a minimum amount option so even with a low balance, you can still boost your content. For the exact minimum and other limits, please contact support at support@treefe.com.
 
 Q: I have a problem with Amplify that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.
@@ -199,11 +275,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 5: i-Chat
 
-### What Is It
+### What Is i-Chat
 i-Chat is the messaging feature inside the Identityy app that takes everyday chatting to a completely new level with smart features, strong privacy controls, and full control over your conversations. Unlike regular chat apps, i-Chat gives you tools like chat locking, hidden chats, scheduled messages, and more — all in one place. It is for anyone who wants their personal conversations to stay truly private while also having the power to do more than just send plain text messages.
 
-### How to Get Started
+Keywords: i-Chat, chat, messaging, private chat, locked chat, hidden chat, scheduled messages, secure messaging, conversations.
+
+### How to Get Started with i-Chat
 To get started with i-Chat, open the Identityy app and go to the i-Chat section. From there you can immediately start chatting with your friends and family, share photos and videos, and explore all the features available. Everything is in one place, so you do not need to go anywhere else in the app to manage your conversations.
+
+Keywords: how to use chat, where to find messages, start chatting.
 
 ### Key Features
 Normal Chatting lets you have everyday conversations with your friends and family right inside Identityy. You can share photos, send videos, and keep memories alive through your chats just like you would in any messaging app.
@@ -217,9 +297,6 @@ Hide Locked Chat gives you an extra layer of privacy on top of the Chat Lock fea
 Fake Password Protection is a clever security feature that works alongside Hide Locked Chat. You set a fake password on a hidden chat, so if someone else tries to open it with that wrong password, they will see something else entirely — while your real chat stays completely safe and out of sight. This gives you double protection and full peace of mind.
 
 General Chats, Priority DM Requests, and Adda are the different types of conversations and interaction spaces available within i-Chat, making it a complete communication world in one place. Whether it is a regular conversation, an important direct message, or an Adda group interaction, it is all managed from within i-Chat.
-
-### Limits and Specifications
-The maximum file size for photos and videos shared in i-Chat is [TBD]. Supported file formats for media sharing are [TBD]. The maximum number of chats that can be locked at one time is [TBD]. Whether scheduled messages have a minimum advance time requirement is [TBD]. Platform availability on Android and iOS is [TBD].
 
 ### Common Issues and How to Fix Them
 If you forget the password to a locked chat, it usually means there is no automatic way to recover it without verification. To fix it, contact support at support@treefe.com as they will guide you through the account recovery process.
@@ -237,9 +314,6 @@ A: You can lock individual chats of your choice — just open the chat you want 
 Q: What happens when someone enters the fake password on my hidden chat?
 A: They will see something else instead of your real chat, so your actual private conversation stays completely safe and hidden from anyone who should not see it.
 
-Q: Can I schedule a message to be sent days in advance, or only a few hours ahead?
-A: [TBD — check with support]
-
 Q: Is i-Chat connected to Adda as well?
 A: Yes, i-Chat brings together general chats, priority DM requests, and Adda all in one place so your entire communication on Identityy is managed from a single section.
 
@@ -250,11 +324,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 6: Identityy App Overview
 
-### What Is It
+### What Is the Identityy App
 Identityy is a complete social media super-app built by Treefe Technology that brings together content creation, chatting, trending feeds, AI tools, and your personal profile all in one place. It is not just a single-purpose app — it is a full digital world where you can connect with family and friends, discover trending content, create your own posts and videos, and get instant AI-powered guidance. Identityy is for creators and everyday users who want everything they need in one powerful, easy-to-use app.
 
-### How to Get Started
+Keywords: Identityy app, what is the app, overview, super app, social media, made in India, all in one.
+
+### How to Get Started with the App
 To get started, simply open the Identityy app and you will land on your home screen. From here, everything is within easy reach — you can search for anything, check your notifications, dive into chats, explore trending content, or start creating your own posts and videos. The bottom navigation gives you quick access to all the major sections of the app so you can jump between them easily.
+
+Keywords: how to use the app, home screen, navigation, getting started, where to find features.
 
 ### Key Features
 Search lets you instantly find anything inside the Identityy app, whether it is a person, a post, a topic, or content you are looking for. It is available right from the home screen so you can get to what you need without any hassle.
@@ -274,9 +352,6 @@ Create Button lets you make your own content directly from the app by tapping th
 Aindra is the built-in AI assistant inside Identityy where you can ask questions, get real-life guidance, and explore different AI tools. It is accessible directly from the home screen so smart answers and AI-powered features are always just one tap away.
 
 Profile Section is your personal space inside Identityy where all your data, content, and account details are collected in one place. Everything you have posted, created, or saved can be found and managed from your profile.
-
-### Limits and Specifications
-The maximum video length for iClips is [TBD]. The maximum image or file size for iPosts is [TBD]. The maximum duration for iStories is [TBD]. Whether the app is available on both Android and iOS is [TBD]. Internet connection requirements for smooth use of the app are [TBD].
 
 ### Common Issues and How to Fix Them
 If the home screen is not loading or content is not appearing, it usually means there is a weak or no internet connection. To fix it, check your mobile data or Wi-Fi connection and restart the app once the connection is stable.
@@ -307,11 +382,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 7: Leaderboard
 
-### What Is It
+### What Is the Leaderboard
 The Leaderboard is a feature inside the Identityy app that shows you how you rank compared to other users across different categories of activity on the platform. It is designed to motivate you to create more, engage more, and climb higher by showing you exactly where you stand at any moment. This feature is for creators and users who love a bit of friendly competition and want to track their growth and popularity on Identityy.
 
-### How to Get Started
+Keywords: leaderboard, ranking, rank, top users, competition, popularity, iSwap leaderboard, iStyle leaderboard, Fans leaderboard, iCoins leaderboard.
+
+### How to Get Started with the Leaderboard
 To get started with the Leaderboard, open the Identityy app and tap on your Profile. From there, go to Settings and select Leaderboard. Once you are inside, you can filter the leaderboard by Family, Friends, or Country, and then check your rank across all the available categories instantly.
+
+Keywords: how to find leaderboard, where is leaderboard, profile settings.
 
 ### Key Features
 Leaderboard Filters let you choose how you want to view the rankings — you can filter by Family, Friends, or Country so you can see how you compare within your close circle or against users across the whole country. This makes the competition feel personal and relevant to you.
@@ -323,9 +402,6 @@ iStyle Leaderboard tracks your ranking based on your iStyle usage and creations.
 Fans Leaderboard shows your ranking based on your fan following and popularity on Identityy. This is a great way to see how your audience is growing compared to other creators on the platform.
 
 iCoins Leaderboard tracks your ranking based on iCoins, reflecting your overall activity, engagement, and contributions within the Identityy ecosystem. The more active you are, the more iCoins you earn and the higher you can rank.
-
-### Limits and Specifications
-How frequently the leaderboard rankings are updated is [TBD]. The total number of users visible on each leaderboard is [TBD]. Whether the leaderboard is available to all account types or only certain membership levels is [TBD]. Platform availability on Android and iOS is [TBD].
 
 ### Common Issues and How to Fix Them
 If your rank is not showing correctly or appears outdated, it usually means the leaderboard data has not refreshed yet. To fix it, close and reopen the Leaderboard section or check your internet connection and try again after a few minutes.
@@ -344,9 +420,6 @@ A: The leaderboard currently tracks four categories — iSwap, iStyle, Fans, and
 Q: How do I climb higher on the leaderboard?
 A: The more you create and engage on Identityy — whether through iSwap, iStyle, growing your fans, or earning iCoins — the higher your rank will go across the relevant leaderboards.
 
-Q: Is the leaderboard visible to everyone, or only to me?
-A: [TBD — check with support]
-
 Q: I have a problem with Leaderboard that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.
 
@@ -354,11 +427,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 8: Priority DM for Creators
 
-### What Is It
+### What Is Priority DM for Creators
 Priority DM for Creators is a feature inside the Identityy app that lets skilled creators and professionals earn money by offering paid guidance and consultations directly to users through the app. It turns your knowledge, expertise, and talent into a real source of income by allowing users to book appointments with you and connect with you in a structured, paid way. This feature is for creators, coaches, consultants, and anyone with a skill or area of expertise they want to monetize on Identityy.
 
-### How to Get Started
+Keywords: Priority DM, creator monetization, paid sessions, consultation, expert advice, earn money, professional account, UPI payment.
+
+### How to Get Started as a Priority DM Creator
 To get started with Priority DM as a creator, open the Identityy app and go to your Profile, then tap on Settings and select Professional Account. Inside Professional Account, you will find the Priority DM option — tap on it and begin the setup. You will go through a few steps including setting up your profile, creating your plans, adding your UPI ID for payments, and uploading the required documents. Once you submit everything, your account goes into review and as soon as it is verified, you are ready to start accepting user appointments and earning from your knowledge.
+
+Keywords: how to setup creator account, professional account, become a Priority DM creator, get verified.
 
 ### Key Features
 Profile Setup lets you build your Priority DM creator profile by writing a description of yourself, sharing your area of expertise, selecting your job role, and choosing the languages you are comfortable working in. This is what users will see when they want to book a session with you, so a clear and detailed profile helps attract the right people.
@@ -372,9 +449,6 @@ UPI Payment Integration lets you add your UPI ID directly to your Priority DM cr
 Document Verification requires you to upload the necessary documents and click Verify and Continue to complete your creator account setup. This step ensures the platform maintains trust and credibility for both creators and users.
 
 Account Review is the final step after you submit everything, where your Priority DM creator account goes through a verification process by the Identityy team. Once approved, you can start accepting appointments, guiding users, and earning income through the platform.
-
-### Limits and Specifications
-The types of documents required for verification are [TBD]. The minimum and maximum price you can set for a plan are [TBD]. The minimum and maximum duration you can set for a session plan are [TBD]. How long the account review process typically takes is [TBD]. Whether there is a platform commission or fee deducted from earnings is [TBD]. Platform availability on Android and iOS is [TBD].
 
 ### Common Issues and How to Fix Them
 If your Priority DM creator account is still showing as under review after a long time, it usually means the verification process may be taking longer due to high volume or an issue with the documents you uploaded. To fix it, contact the support team at support@treefe.com with your account details to get an update on your review status.
@@ -392,9 +466,6 @@ A: Yes, you need to switch to a Professional Account first — you can do this f
 Q: Can I set different prices for different types of sessions?
 A: Yes, you can create multiple plans with different names, prices, and durations so users can choose the option that works best for them.
 
-Q: How long does it take for my creator account to get verified?
-A: [TBD — check with support]
-
 Q: Will I receive payments directly, or does Identityy hold them?
 A: Payments come directly to your UPI ID, so you receive them straight into your linked account without any extra steps.
 
@@ -405,11 +476,15 @@ A: You can reach our support team at support@treefe.com or call 98330 00753 and 
 
 ## SECTION 9: Subscription
 
-### What Is It
+### What Is Subscription
 Subscription is a feature inside the Identityy app that lets creators earn a regular monthly income by offering exclusive content that only their paying subscribers can see. It solves the problem of creators putting out content for free without any direct financial return, by giving them a private space where their most dedicated fans can pay to access special posts and videos. This feature is for any creator on Identityy who wants to turn their content into a steady, ongoing source of income.
 
-### How to Get Started
+Keywords: subscription, creator subscription, monthly income, exclusive content, paid content, subscribers, fans, recurring revenue.
+
+### How to Get Started with Subscription
 To get started with Subscription, open the Identityy app, go to your Profile, tap on Settings, and select Professional Account. Inside, tap on the Subscription option and hit Get Started to begin the setup. You will then choose your user ID, fill in your personal information, and set your monthly subscription amount. After that, you prepare your exclusive content by uploading one iPost, one iClip, and one welcome clip — and once that is done, your subscription account is ready to go.
+
+Keywords: how to setup subscription, become a subscription creator, monthly subscription setup.
 
 ### Key Features
 User ID Selection lets you choose a unique user ID for your subscription profile right at the beginning of the setup process. This becomes part of your identity as a subscription creator on Identityy.
@@ -424,15 +499,10 @@ Private Content Wall means that everything you upload to your Subscription space
 
 Monthly Income Generation is the ongoing earning model that comes with Subscription — every month that a user stays subscribed to your content, you continue to earn from them. This creates a reliable, recurring income stream directly from your content on Identityy.
 
-### Limits and Specifications
-The minimum and maximum monthly subscription amount a creator can set is [TBD]. The maximum file size for the welcome clip and iClip uploads during setup is [TBD]. The supported video and image formats for subscription content are [TBD]. Whether there is a platform fee or commission deducted from subscription earnings is [TBD]. How and when earnings are paid out to creators is [TBD]. Platform availability on Android and iOS is [TBD].
-
 ### Common Issues and How to Fix Them
 If you are unable to complete the subscription setup because the content upload is failing, it usually means the file size may be too large or your internet connection is unstable. To fix it, check your connection, try compressing the file slightly, and attempt the upload again.
 
 If your subscription account is set up but subscribers are not able to find your profile, it usually means your account may still be going through an internal review or activation process. To fix it, wait a short while and then check your account status — if the issue continues, contact support for clarification.
-
-If you want to change your monthly subscription amount after setup, whether that is possible and how to do it is [TBD — check with support].
 
 If your earnings are not reflecting correctly or a payment from a subscriber seems missing, it usually means there may be a processing delay. To fix it, wait for the standard payout cycle and if the amount is still missing, contact the support team with your account details.
 
@@ -440,112 +510,146 @@ If your earnings are not reflecting correctly or a payment from a subscriber see
 Q: Can regular users on Identityy see my subscription content for free?
 A: No, content you post in your Subscription space is completely private and only visible to users who have paid for your monthly subscription — the general public cannot see it at all.
 
-Q: Can I set any price I want for my monthly subscription?
-A: You have the freedom to set your own monthly subscription amount during setup, though the minimum and maximum allowed amounts are [TBD — check with support].
+Q: Can I set my own price for my monthly subscription?
+A: Yes, you have the freedom to set your own monthly subscription amount during setup. For exact minimum and maximum allowed amounts, please check inside the app or contact support.
 
 Q: Do I need to upload new content regularly to keep my subscribers engaged?
 A: Yes, keeping your subscribers happy with fresh exclusive content is key to retaining them and maintaining your monthly income — the more value you create, the more loyal your subscribers will be.
 
-Q: What happens if a subscriber does not renew their payment for the next month?
-A: [TBD — check with support]
-
 Q: I have a problem with Subscription that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.
 
+---
 
+## SECTION 10: Agency
 
-SECTION 10: Agency
-What Is It
+### What Is Agency
 Agency is a feature inside the Identityy app that allows an agency to officially connect with their clients directly within the platform in a simple and secure way. It solves the problem of managing client relationships outside the app by bringing the agency-client connection into Identityy through a quick QR or code-based linking system. This feature is for agencies who manage multiple creators or clients, and for clients who want to authorize an agency to work with their account on Identityy.
-How to Get Started
+
+Keywords: agency, talent agency, client management, agency client link, QR code connection, account center, authorize agency.
+
+### How to Get Started with Agency
 To get started, the agency side goes first — open the Identityy app, go to your Profile, tap on Settings, and then open Account Center. Inside Account Center, go to the Management section and select Add Client. A QR code and a unique code will be generated for you to share with your client. On the client side, they open the Identityy app, go to Account Center, tap on Management, and select Add Agency. The client then either scans the agency's QR code or manually enters the unique code along with the agency name. Once submitted, the connection is complete and the agency and client are successfully linked.
-Key Features
+
+Keywords: how to add client, how to add agency, link client, QR code setup.
+
+### Key Features
 QR Code Generation happens automatically on the agency side as soon as they tap Add Client inside the Management section. This QR code is unique to the agency and can be shared directly with the client for a fast and easy connection without typing anything manually.
+
 Unique Code Generation happens alongside the QR code, giving the agency a text-based code they can share with clients who may not be able to scan a QR code. The client simply enters this code along with the agency name to complete the connection.
+
 Add Client Flow is the agency-side process where the agency navigates to Account Center, goes to Management, and selects Add Client to generate their connection credentials. This is the starting point of every agency-client link on Identityy.
+
 Add Agency Flow is the client-side process where the client goes to Account Center, taps Management, and selects Add Agency to initiate connecting with their agency. The client then chooses to either scan the QR code or enter the unique code manually to complete the process.
+
 Two Connection Options give the client flexibility in how they connect with their agency — they can scan the QR code for a quick one-tap connection, or they can manually type in the unique code and agency name if scanning is not convenient. Both options lead to the same successful result.
-Limits and Specifications
-The maximum number of clients an agency can connect to their account is [TBD]. The maximum number of agencies a single client account can be linked to is [TBD]. How long the generated QR code and unique code remain valid before expiring is [TBD]. Whether this feature requires a Professional or Agency account type is [TBD]. Platform availability on Android and iOS is [TBD].
-Common Issues and How to Fix Them
+
+### Common Issues and How to Fix Them
 If the QR code is not scanning properly on the client's device, it usually means the camera is not focusing clearly or the screen brightness on the agency's phone is too low. To fix it, increase the screen brightness on the agency's device and make sure the client's camera is held steady and close enough to scan cleanly — or simply use the manual unique code entry option instead.
+
 If the unique code is not being accepted on the client side, it usually means the code may have been entered incorrectly or it has expired. To fix it, double check each character of the code carefully, and if the issue continues, ask the agency to go back to Add Client and generate a fresh code.
+
 If the agency and client go through all the steps but the connection does not show as successful, it usually means there may have been a network issue during submission. To fix it, check the internet connection on both devices and try the process again from the Add Agency step on the client side.
+
 If a client cannot find the Add Agency option inside Management, it usually means the app may not be updated to the latest version. To fix it, go to the phone's app store, update the Identityy app, and then try navigating back to Account Center and Management.
-Frequently Asked Questions
+
+### Frequently Asked Questions
 Q: Does the agency need to do anything after the client submits the code for the connection to work?
 A: No, once the client submits the QR scan or the unique code, the connection is completed automatically — there is no additional approval step needed from the agency side.
-Q: Can a client connect to more than one agency at the same time?
-A: [TBD — check with support]
-Q: What happens to the connection if the agency or client uninstalls and reinstalls the app?
-A: [TBD — check with support]
+
 Q: Is there a difference between scanning the QR code and entering the unique code manually?
 A: Both options lead to exactly the same result — the client gets successfully connected to the agency either way. The QR code is just faster while the manual code is a convenient backup if scanning is not possible.
+
 Q: I have a problem with Agency that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.
 
+---
 
+## SECTION 11: Priority DM — User Flow
 
-SECTION 11: Priority DM — User Flow
-What Is It
+### What Is Priority DM for Users
 Priority DM on the user side is a feature inside the Identityy app that lets you book a private, one-to-one chat session with expert creators who can guide you on topics like career, content, life decisions, and much more. It solves the problem of getting random, unreliable advice by connecting you directly with verified experts and creators of your choice in a structured, paid session. This feature is for any Identityy user who needs real guidance from the right person at the right time — whether that is a mentor, a content creator, an actor, or any other kind of expert.
-How to Get Started
+
+Keywords: Priority DM user, book creator, expert session, paid consultation, mentor, anonymous booking, one to one chat.
+
+### How to Get Started with Priority DM as a User
 To get started with Priority DM as a user, open the Identityy app and go to the Chat section. Tap on Priority DM and you will be able to search for creators based on the kind of help you need. Once you find the right creator, select them, choose your preferred date, pick a plan, select a time slot, and book your appointment. After payment is complete, your slot is confirmed and Identityy will send you timely notifications so you never miss your session. When it is time, go back to the Chat section, tap Priority DM, open My Bookings, and hit Start Chat to begin your one-to-one conversation.
-Key Features
+
+Keywords: how to book creator, how to book session, search creator, book appointment.
+
+### Key Features
 Creator Search lets you look for experts inside Priority DM based on the category of help you need. You can search for content creators, actors, mentors, and many more types of experts, so you can find exactly the right person for your situation rather than settling for generic advice.
+
 Anonymous Booking gives you the option to connect with a creator without revealing your identity if you prefer to keep your session private. This makes it easier for users who may feel hesitant to ask sensitive or personal questions under their real name.
+
 Date, Plan, and Time Slot Selection lets you fully customize when and how you connect with your chosen creator. You pick your preferred date, select a plan that suits your needs and budget, and then choose a specific time slot that works for you — giving you complete flexibility over how your session is scheduled.
+
 Booking Summary and Payment shows you a clear summary of everything before you confirm — the creator, the date, the time, and the plan. Once you review and tap Pay Now, your payment is processed and your slot is officially booked.
+
 Three Smart Notifications make sure you never forget or miss your booked session. Identityy sends you one notification as soon as your slot is booked, a second one twenty minutes before the chat starts, and a third one just one minute before — so you are always ready on time.
+
 My Bookings lets you manage all your Priority DM appointments in one place. You can go to the Chat section, tap Priority DM, and open My Bookings to see your upcoming sessions and start your chat when the time comes.
+
 Feedback lets you rate and review your experience after a session is complete. Your feedback helps improve the overall Priority DM experience for everyone on the platform.
+
 Cancellation and Refund gives you the option to cancel a booking if your plans change. A refund facility is also available, so you do not have to worry about losing your money if something comes up.
-Limits and Specifications
-The refund policy details and how long a refund takes to process are [TBD]. Whether there is a minimum notice period required before cancelling a booking is [TBD]. The maximum number of slots a user can book at one time is [TBD]. Supported payment methods for booking a session are [TBD]. Whether the anonymous option hides your identity completely from the creator is [TBD]. Platform availability on Android and iOS is [TBD].
-Common Issues and How to Fix Them
+
+### Common Issues and How to Fix Them
 If you are not receiving the booking notifications, it usually means notification permissions for the Identityy app may be turned off on your phone. To fix it, go to your phone settings, find the Identityy app, and make sure notifications are fully enabled so you never miss a session alert.
+
 If your payment goes through but the booking does not get confirmed, it usually means there was a connection issue during the final step. To fix it, check your My Bookings section first to see if the booking appears — if it does not, contact support at support@treefe.com immediately with your payment details.
+
 If the creator you want to book does not have any available slots, it usually means they have set limited availability on their schedule for that period. To fix it, check back after a day or two as creators update their availability regularly, or search for a similar creator who has open slots.
+
 If you want to cancel a booking and are unsure how to get a refund, it usually means the cancellation and refund process needs to be initiated from within the app. To fix it, go to My Bookings, find the session you want to cancel, and follow the cancellation steps — for further help on refunds, contact support@treefe.com.
-Frequently Asked Questions
+
+### Frequently Asked Questions
 Q: Can I book a session with any creator on Identityy, or only certain ones?
 A: You can only book sessions with creators who have set up a Priority DM creator account and have active plans available — not every creator on Identityy will have this feature enabled.
-Q: What happens during the Priority DM session — is it a video call or a text chat?
-A: [TBD — check with support]
+
 Q: Can I stay anonymous during my session so the creator does not know who I am?
 A: Yes, there is an anonymous option available during booking so you can keep your identity private if you prefer.
-Q: What if I miss my session even after getting the notifications?
-A: [TBD — check with support]
+
 Q: Can I get a refund if I cancel my booking?
-A: Yes, a refund facility is available if you cancel your booking, though the exact refund timeline and conditions are [TBD — check with support].
+A: Yes, a refund facility is available if you cancel your booking. For the exact refund timeline and conditions, please contact support at support@treefe.com.
+
 Q: I have a problem with Priority DM that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.
 
+---
 
+## SECTION 12: Multi Login
 
-SECTION 12: Multi Login
-What Is It
+### What Is Multi Login
 Multi Login is a feature inside the Identityy app that lets you manage and switch between multiple Identityy accounts instantly without having to log out and log back in every time. It solves the frustration of handling more than one ID on the same device by making account switching as simple as a single tap. This feature is for anyone who runs multiple Identityy accounts — whether for personal and professional use, or managing different creator profiles — and wants a smooth, seamless experience between them.
-How to Get Started
+
+Keywords: multi login, multiple accounts, switch accounts, multiple IDs, account switching, no logout, manage accounts.
+
+### How to Get Started with Multi Login
 To get started with Multi Login, open the Identityy app and go to your Profile. Long press on your profile and you will see your other linked IDs appear right there. Simply tap on whichever account you want to switch to and you will be instantly moved into that account — no logging out, no entering passwords again, no hassle at all.
-Key Features
+
+Keywords: how to switch accounts, long press profile, add another ID.
+
+### Key Features
 Instant Account Switching lets you move between your multiple Identityy IDs in just one tap. As soon as you tap on another account from the profile long press menu, you are switched over immediately so you can pick up right where you left off on that account.
+
 Multiple ID Management means you can keep all your Identityy accounts accessible from a single device without interfering with each other. Each account stays separate and intact, so your content, chats, and settings on one ID are never mixed up with another.
+
 Long Press Profile Shortcut makes accessing your other accounts extremely quick by keeping everything just one long press away on your profile. There is no need to dig through settings or menus — your other IDs are right there whenever you need them.
-Limits and Specifications
-The maximum number of accounts that can be linked and switched between using Multi Login is [TBD]. Whether all linked accounts need to be registered on the same device or phone number is [TBD]. Whether Multi Login is available on both Android and iOS is [TBD]. Whether there are any account type restrictions on which IDs can be added to Multi Login is [TBD].
-Common Issues and How to Fix Them
+
+### Common Issues and How to Fix Them
 If you long press your profile but do not see your other IDs appearing, it usually means those accounts have not been linked to Multi Login yet. To fix it, check within your account settings for an option to add or link additional accounts, and make sure the other IDs are properly connected before trying again.
+
 If tapping on another account from the Multi Login menu is not switching you over, it usually means there may be a temporary app glitch or a slow internet connection causing the switch to fail. To fix it, close and reopen the Identityy app and try the long press switch again once your connection is stable.
+
 If one of your linked accounts is no longer showing in the Multi Login menu, it usually means it may have been removed or logged out from the list. To fix it, go into your account settings and re-add that ID to your Multi Login so it appears again in the switcher.
-Frequently Asked Questions
+
+### Frequently Asked Questions
 Q: Do I need to log out of my current account before switching to another one?
 A: No, that is exactly what Multi Login removes — you simply long press your profile, tap the account you want, and switch instantly without logging out at all.
-Q: How many accounts can I add to Multi Login?
-A: [TBD — check with support]
+
 Q: Will my chats and content stay separate between my different accounts?
 A: Yes, each account is completely independent — your content, chats, and settings on one ID will not be mixed with or affect your other accounts.
-Q: Can I add accounts that are registered under different phone numbers?
-A: [TBD — check with support]
+
 Q: I have a problem with Multi Login that isn't solved here. What should I do?
 A: You can reach our support team at support@treefe.com or call 98330 00753 and they will help you right away.

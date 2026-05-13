@@ -1,13 +1,20 @@
 """
-Session Manager — Redis-backed voice session lifecycle.
+Realtime Session Manager — Redis-backed concurrency + usage tracking.
 
-Every WebSocket connection owns one session.
-Sessions auto-expire after 30 min of inactivity (TTL refreshed on each turn).
-Conversation history is kept in a separate Redis list (LPUSH + LTRIM to 10 turns).
+For OpenAI Realtime, the audio path is browser↔OpenAI; the backend doesn't
+own the conversation lifecycle. What we DO need to enforce:
+
+  1. Concurrent-session limit per user (prevents cost runaway from one user
+     opening many tabs).
+  2. Global concurrent ceiling (hard cap on simultaneous OpenAI sessions
+     across the whole instance — protects the OpenAI bill from a spike).
+  3. Daily-minute cap per user (rolls over at UTC midnight).
+
+All three are atomic Redis operations. Falls back to permissive on Redis
+errors so a Redis blip doesn't lock everyone out — log + alert instead.
 """
 
 import json
-import time
 import uuid
 from datetime import datetime, timezone
 
@@ -18,212 +25,216 @@ from app.memory.redis_client import get_redis
 
 logger = get_logger(__name__)
 
+# Redis key prefixes — keep them short; Redis stores the key per entry.
+_SESSION_KEY = "rt:session:{sid}"
+_USER_SLOTS = "rt:slots:user:{uid}"
+_GLOBAL_SLOTS = "rt:slots:global"
+_USER_DAILY_MINUTES = "rt:minutes:{uid}:{date}"
 
-def _session_key(session_id: str) -> str:
-    return f"session:{session_id}"
+# Session metadata TTL — long enough for the longest realtime call we'd allow
+# (1 hour) plus slack. Slot counters expire faster (see acquire methods).
+_SESSION_TTL_SECONDS = 3600
 
 
-def _history_key(session_id: str) -> str:
-    return f"history:{session_id}"
+def _today_utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 class SessionManager:
-    """Manages voice session lifecycle in Redis."""
+    """Tracks realtime session concurrency and per-user daily usage."""
 
     def __init__(self) -> None:
         self._settings = get_settings()
-        self._ttl = self._settings.session_ttl_seconds
 
-    # ------------------------------------------------------------------
-    # Session CRUD
-    # ------------------------------------------------------------------
+    # ── Session lifecycle ───────────────────────────────────────────────────
 
-    async def create_session(self, user_id: str, language: str = "hi-IN") -> dict:
+    async def create_session(self, user_id: str) -> dict:
         """
-        Create a new voice session and store it in Redis with TTL.
-
-        Returns:
-            Session dict with id, user_id, language, turn_count, created_at.
+        Allocate a new session record. Caller must already have acquired
+        slots via try_acquire_slots(); this just persists metadata.
         """
         session_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).isoformat()
-
-        session = {
+        now_iso = datetime.now(timezone.utc).isoformat()
+        record = {
             "id": session_id,
             "user_id": user_id,
-            "language": language,
-            "turn_count": 0,
-            "created_at": now,
-            "last_active": now,
+            "created_at": now_iso,
+            "ended_at": None,
+            "minutes_used": 0.0,
         }
-
         redis = await get_redis()
-        await redis.setex(_session_key(session_id), self._ttl, json.dumps(session))
-
-        logger.info(
-            "session_created",
-            session_id=session_id,
-            user_id=user_id,
-            language=language,
+        await redis.setex(
+            _SESSION_KEY.format(sid=session_id),
+            _SESSION_TTL_SECONDS,
+            json.dumps(record),
         )
-        return session
+        logger.info("realtime_session_created", session_id=session_id, user_id=user_id)
+        return record
 
     async def get_session(self, session_id: str) -> dict:
-        """
-        Retrieve a session by ID.
-
-        Raises:
-            SessionError: If the session does not exist or has expired.
-        """
         redis = await get_redis()
-        raw = await redis.get(_session_key(session_id))
-
+        raw = await redis.get(_SESSION_KEY.format(sid=session_id))
         if raw is None:
             raise SessionError(
                 message=f"Session {session_id} not found or expired",
                 details={"session_id": session_id},
             )
-
         return json.loads(raw)
 
-    async def update_session(self, session_id: str, updates: dict) -> dict:
+    async def end_session(self, session_id: str, minutes_used: float) -> None:
         """
-        Apply updates to session fields and refresh TTL.
+        Mark session ended, release slots, increment user's daily minute counter.
 
-        Args:
-            session_id: Target session.
-            updates: Dict of fields to merge into the session.
-
-        Returns:
-            Updated session dict.
+        Best-effort: if any individual Redis op fails we log and continue —
+        a leaked slot recovers via TTL expiry; a missed minute tally is
+        less bad than blocking the cleanup path.
         """
-        session = await self.get_session(session_id)
-        session.update(updates)
-        session["last_active"] = datetime.now(timezone.utc).isoformat()
+        try:
+            session = await self.get_session(session_id)
+        except SessionError:
+            logger.warning("end_session_unknown_id", session_id=session_id)
+            return
 
+        user_id = session["user_id"]
         redis = await get_redis()
-        await redis.setex(_session_key(session_id), self._ttl, json.dumps(session))
 
-        return session
+        # Decrement slot counters atomically. Floor at 0 to defend against
+        # double-end calls that would otherwise drift negative.
+        async with redis.pipeline() as pipe:
+            await pipe.decr(_USER_SLOTS.format(uid=user_id))
+            await pipe.decr(_GLOBAL_SLOTS)
+            results = await pipe.execute()
 
-    async def end_session(self, session_id: str) -> None:
-        """
-        Delete both the session key and its history key from Redis.
-        Must be called from the WebSocket finally block.
-        """
-        redis = await get_redis()
-        deleted = await redis.delete(_session_key(session_id), _history_key(session_id))
+        for key, val in zip(
+            (_USER_SLOTS.format(uid=user_id), _GLOBAL_SLOTS), results
+        ):
+            if isinstance(val, int) and val < 0:
+                await redis.set(key, 0)
+
+        # Bump daily minute counter (rolls at UTC midnight via key TTL of 26h).
+        if minutes_used > 0:
+            day_key = _USER_DAILY_MINUTES.format(uid=user_id, date=_today_utc())
+            try:
+                async with redis.pipeline() as pipe:
+                    await pipe.incrbyfloat(day_key, minutes_used)
+                    await pipe.expire(day_key, 26 * 3600)
+                    await pipe.execute()
+            except Exception as exc:
+                logger.warning(
+                    "daily_minutes_increment_failed",
+                    user_id=user_id,
+                    minutes=minutes_used,
+                    error=str(exc),
+                )
+
+        # Update session record (best-effort)
+        session["ended_at"] = datetime.now(timezone.utc).isoformat()
+        session["minutes_used"] = round(minutes_used, 3)
+        try:
+            await redis.setex(
+                _SESSION_KEY.format(sid=session_id),
+                _SESSION_TTL_SECONDS,
+                json.dumps(session),
+            )
+        except Exception:
+            pass
 
         logger.info(
-            "session_ended",
+            "realtime_session_ended",
             session_id=session_id,
-            keys_deleted=deleted,
+            user_id=user_id,
+            minutes_used=round(minutes_used, 3),
         )
 
-    # ------------------------------------------------------------------
-    # Conversation History
-    # ------------------------------------------------------------------
+    # ── Concurrency + cost gates ────────────────────────────────────────────
 
-    async def add_turn(
-        self,
-        session_id: str,
-        role: str,
-        content: str,
-        language: str,
-        latency_ms: float = 0.0,
-    ) -> None:
+    async def release_slots(self, user_id: str) -> None:
         """
-        Append a conversation turn to the session history.
+        Decrement both per-user and global slot counters atomically.
 
-        Uses LPUSH + LTRIM to keep only the last 10 turns.
-        TTL is refreshed so history expires with the session.
-
-        Args:
-            session_id: Target session.
-            role: 'user' or 'assistant'.
-            content: Turn text content.
-            language: Language code (e.g. 'hi-IN').
-            latency_ms: Optional latency for the turn (for analytics).
+        Used when slots are reserved but a session record was never
+        created (e.g. OpenAI mint failed). Floors at 0 to defend against
+        double-release calls drifting negative.
         """
-        turn = {
-            "role": role,
-            "content": content,
-            "language": language,
-            "latency_ms": latency_ms,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
         redis = await get_redis()
-        key = _history_key(session_id)
+        try:
+            async with redis.pipeline() as pipe:
+                await pipe.decr(_USER_SLOTS.format(uid=user_id))
+                await pipe.decr(_GLOBAL_SLOTS)
+                results = await pipe.execute()
+            for key, val in zip(
+                (_USER_SLOTS.format(uid=user_id), _GLOBAL_SLOTS), results
+            ):
+                if isinstance(val, int) and val < 0:
+                    await redis.set(key, 0)
+        except Exception as exc:
+            logger.warning("release_slots_failed", user_id=user_id, error=str(exc))
 
-        pipe = redis.pipeline()
-        pipe.lpush(key, json.dumps(turn))
-        pipe.ltrim(key, 0, 9)          # keep newest 10
-        pipe.expire(key, self._ttl)    # refresh TTL
-        await pipe.execute()
+    async def try_acquire_slots(self, user_id: str) -> tuple[bool, str | None]:
+        """
+        Atomically check + reserve a per-user slot AND a global slot.
 
-        # Also bump session turn_count + last_active
-        await self.update_session(
-            session_id, {"turn_count": turn.get("turn_count", 0)}
+        Returns (ok, reason). On failure, both slots are rolled back.
+        Reason is a machine-readable code: "user_limit", "global_limit",
+        "daily_cap", or "redis_error".
+        """
+        redis = await get_redis()
+
+        # Daily-minute cap: fail fast before consuming any slot.
+        try:
+            day_key = _USER_DAILY_MINUTES.format(uid=user_id, date=_today_utc())
+            raw_minutes = await redis.get(day_key)
+            used = float(raw_minutes) if raw_minutes else 0.0
+            if used >= self._settings.daily_minute_cap_per_user:
+                logger.info(
+                    "daily_cap_hit",
+                    user_id=user_id,
+                    minutes_used=round(used, 2),
+                    cap=self._settings.daily_minute_cap_per_user,
+                )
+                return False, "daily_cap"
+        except Exception as exc:
+            logger.warning("daily_cap_check_failed_allowing", error=str(exc))
+
+        # Per-user slot
+        user_key = _USER_SLOTS.format(uid=user_id)
+        try:
+            user_count = await redis.incr(user_key)
+            await redis.expire(user_key, _SESSION_TTL_SECONDS)
+            if user_count > self._settings.max_concurrent_realtime_per_user:
+                await redis.decr(user_key)
+                return False, "user_limit"
+        except Exception as exc:
+            logger.error("user_slot_acquire_failed", error=str(exc))
+            return False, "redis_error"
+
+        # Global slot — only after user slot was reserved
+        try:
+            global_count = await redis.incr(_GLOBAL_SLOTS)
+            await redis.expire(_GLOBAL_SLOTS, _SESSION_TTL_SECONDS)
+            if global_count > self._settings.max_global_concurrent_realtime:
+                # Roll back BOTH counters
+                await redis.decr(_GLOBAL_SLOTS)
+                await redis.decr(user_key)
+                return False, "global_limit"
+        except Exception as exc:
+            logger.error("global_slot_acquire_failed", error=str(exc))
+            await redis.decr(user_key)
+            return False, "redis_error"
+
+        logger.info(
+            "realtime_slots_acquired",
+            user_id=user_id,
+            user_slot=user_count,
+            global_slot=global_count,
         )
+        return True, None
 
-    async def get_history(self, session_id: str, limit: int = 10) -> list[dict]:
-        """
-        Return conversation history oldest-first.
-
-        Args:
-            session_id: Target session.
-            limit: Max turns to return (default 10).
-
-        Returns:
-            List of turn dicts, oldest turn first.
-        """
+    async def get_user_daily_minutes(self, user_id: str) -> float:
+        """Return minutes used today by this user. Used for UI display."""
         redis = await get_redis()
-        raw_turns = await redis.lrange(_history_key(session_id), 0, limit - 1)
-
-        # lrange returns newest-first (LPUSH order), so reverse for chronological order
-        turns = [json.loads(t) for t in reversed(raw_turns)]
-        return turns
-
-    # ------------------------------------------------------------------
-    # Concurrent WebSocket slot tracking
-    # ------------------------------------------------------------------
-
-    async def acquire_ws_slot(self, user_id: str) -> bool:
-        """
-        Atomically increment WS connection count for a user.
-
-        Returns:
-            True if slot acquired, False if user already at the limit.
-        """
-        redis = await get_redis()
-        key = f"ws_slots:{user_id}"
-        max_slots = self._settings.max_concurrent_ws_per_user
-
-        # INCR + check atomically
-        count = await redis.incr(key)
-        await redis.expire(key, self._ttl)
-
-        if count > max_slots:
-            # Over limit — decrement back and reject
-            await redis.decr(key)
-            logger.warning(
-                "ws_slot_limit_reached",
-                user_id=user_id,
-                current=count - 1,
-                limit=max_slots,
-            )
-            return False
-
-        logger.info("ws_slot_acquired", user_id=user_id, slot=count)
-        return True
-
-    async def release_ws_slot(self, user_id: str) -> None:
-        """Decrement WS connection count when a WebSocket closes."""
-        redis = await get_redis()
-        key = f"ws_slots:{user_id}"
-        new_val = await redis.decr(key)
-        # Guard against going negative
-        if new_val < 0:
-            await redis.set(key, 0)
-        logger.info("ws_slot_released", user_id=user_id)
+        try:
+            raw = await redis.get(_USER_DAILY_MINUTES.format(uid=user_id, date=_today_utc()))
+            return float(raw) if raw else 0.0
+        except Exception:
+            return 0.0

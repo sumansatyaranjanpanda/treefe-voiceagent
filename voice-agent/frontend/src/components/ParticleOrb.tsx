@@ -14,7 +14,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-import { OrbState } from "@/hooks/useVoiceWebSocket";
+import { OrbState } from "@/lib/types";
 
 interface ParticleOrbProps {
   state: OrbState;
@@ -31,10 +31,11 @@ const STATE_CONFIG: Record<OrbState, {
   pulseAmplitude: number;
   particleSize: number;
 }> = {
-  idle:      { color: new THREE.Color("#d97706"), rotationSpeed: 0.08, pulseAmplitude: 0.02, particleSize: 0.025 }, // amber resting
-  listening: { color: new THREE.Color("#38bdf8"), rotationSpeed: 0.30, pulseAmplitude: 0.08, particleSize: 0.030 }, // sky-blue active
-  thinking:  { color: new THREE.Color("#a78bfa"), rotationSpeed: 0.45, pulseAmplitude: 0.04, particleSize: 0.028 }, // violet
-  speaking:  { color: new THREE.Color("#fbbf24"), rotationSpeed: 0.20, pulseAmplitude: 0.15, particleSize: 0.032 }, // golden
+  idle:       { color: new THREE.Color("#d97706"), rotationSpeed: 0.08, pulseAmplitude: 0.02, particleSize: 0.025 }, // amber resting
+  connecting: { color: new THREE.Color("#facc15"), rotationSpeed: 0.55, pulseAmplitude: 0.03, particleSize: 0.025 }, // yellow spinning — handshake in progress
+  listening:  { color: new THREE.Color("#38bdf8"), rotationSpeed: 0.30, pulseAmplitude: 0.08, particleSize: 0.030 }, // sky-blue active
+  thinking:   { color: new THREE.Color("#a78bfa"), rotationSpeed: 0.45, pulseAmplitude: 0.04, particleSize: 0.028 }, // violet
+  speaking:   { color: new THREE.Color("#fbbf24"), rotationSpeed: 0.20, pulseAmplitude: 0.15, particleSize: 0.032 }, // golden
 };
 
 const PARTICLE_COUNT = 3000;

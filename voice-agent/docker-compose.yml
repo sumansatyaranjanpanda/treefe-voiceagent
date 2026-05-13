@@ -1,3 +1,10 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Voice Agent — production-shaped local stack.
+# Brings up Postgres (with pgvector), Redis, the FastAPI backend, and the
+# Next.js frontend. The backend uses gunicorn + uvicorn workers (see
+# backend/gunicorn_conf.py) for multi-worker production behaviour.
+# ─────────────────────────────────────────────────────────────────────────────
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -14,6 +21,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -21,11 +29,14 @@ services:
       - "7379:6379"
     volumes:
       - redis_data:/data
+    # Cap memory + LRU eviction so a runaway counter can't take down the box.
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   backend:
     build:
@@ -34,9 +45,17 @@ services:
     ports:
       - "8000:8000"
     environment:
-      # Use internal Docker hostnames
-      - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=postgresql+asyncpg://user:pass@postgres:5432/voiceagent
+      # Internal Docker hostnames override anything in the .env file
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql+asyncpg://user:pass@postgres:5432/voiceagent
+      ENVIRONMENT: production
+      # Container path matches the read-only mount below.
+      # KB_FILENAME is set in voice-agent/.env — change it there, not here.
+      KB_FILE_PATH: /app/${KB_FILENAME}
+      # Allow the frontend origin — read from voice-agent/.env, falls back to localhost for dev.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Tune workers per host — default in gunicorn_conf.py is 2*CPU+1
+      GUNICORN_WORKERS: "4"
     env_file:
       - ./backend/.env
     depends_on:
@@ -45,19 +64,42 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      # Mount cache for models
-      - torch_cache:/home/appuser/.cache/torch
+      # Mount the KB markdown read-only so editing it on the host triggers
+      # a re-embed on next backend restart (no rebuild required).
+      - ../${KB_FILENAME}:/app/${KB_FILENAME}:ro
+      # Persist the sentence-transformers / huggingface model cache so we
+      # don't redownload bge-m3 (~1.2GB) on every container restart.
+      - hf_cache:/home/appuser/.cache/huggingface
+      # Persist app logs across restarts (rotated by logrotate / promtail in real prod)
+      - backend_logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # First boot is slow: downloading bge-m3 (~1.2GB) + loading 4 worker
+      # copies of the model. Observed ~4.4 min on home network. After the
+      # hf_cache volume warms, subsequent boots are ~30s. 600s is generous
+      # only on the first start; the volume cache makes restarts fast.
+      start_period: 600s
+    restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Read from voice-agent/.env at build time; falls back to localhost for dev.
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
-  torch_cache:
+  hf_cache:
+  backend_logs:

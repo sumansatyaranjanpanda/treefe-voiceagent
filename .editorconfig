@@ -1,0 +1,21 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{js,jsx,ts,tsx,json,yml,yaml,md}]
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+# .env files: NEVER write a BOM. PowerShell 5.1's Out-File and old Notepad
+# default to UTF-8-with-BOM, which corrupts the first variable name and
+# silently breaks key loading. Forcing utf-8 (no BOM) prevents recurrence.
+[.env*]
+charset = utf-8

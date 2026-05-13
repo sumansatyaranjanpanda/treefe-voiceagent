@@ -1,8 +1,9 @@
 """
 Application configuration using pydantic-settings.
 
-Loads environment variables from .env file and provides typed access
-to all configuration values via a cached singleton.
+OpenAI Realtime architecture: backend mints ephemeral tokens and serves
+KB tool calls; audio flows browser ↔ OpenAI directly via WebRTC.
+We don't need Sarvam/Groq/OpenRouter keys anymore — only OpenAI.
 """
 
 from functools import lru_cache
@@ -12,11 +13,10 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Absolute path so .env loads regardless of CWD (uvicorn launched from anywhere).
-# config.py lives at backend/app/config.py, so .env is two levels up.
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
 # Keys that MUST be set for the app to function. Empty values = fail-fast at boot.
-REQUIRED_API_KEYS: tuple[str, ...] = ("sarvam_api_key", "groq_api_key")
+REQUIRED_API_KEYS: tuple[str, ...] = ("openai_api_key",)
 
 
 class Settings(BaseSettings):
@@ -30,66 +30,50 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # --- API Keys ---
-    sarvam_api_key: str = ""
-    groq_api_key: str = ""
-    openrouter_api_key: str = ""
-    # Used ONLY by the /api/realtime test rig — not part of the production
-    # voice pipeline. Safe to leave unset if not testing gpt-realtime-2.
+    # ── API Keys ────────────────────────────────────────────────────────────
     openai_api_key: str = ""
 
-    # --- Sarvam Endpoints ---
-    sarvam_stt_url: str = "https://api.sarvam.ai/speech-to-text"
-    sarvam_tts_url: str = "https://api.sarvam.ai/text-to-speech"
+    # ── OpenAI Realtime ─────────────────────────────────────────────────────
+    # We commit to gpt-realtime-mini: strong Indic support, ~5x cheaper than
+    # gpt-realtime-2, and our quality testing showed it's good enough for KB
+    # tool calling. If you ever want to upgrade, change this in one place.
+    openai_realtime_model: str = "gpt-realtime-mini"
+    openai_realtime_url: str = "https://api.openai.com/v1/realtime/client_secrets"
 
-    # --- OpenRouter ---
-    openrouter_base_url: str = "https://openrouter.ai/api/v1/chat/completions"
+    # ── Knowledge Base ──────────────────────────────────────────────────────
+    # Markdown file containing company knowledge — embedded into pgvector at
+    # startup. Edit the file and restart to refresh.
+    # Set KB_FILE_PATH in backend/.env (local dev) or via docker-compose.yml
+    # (container). The default below is a portable fallback for local dev.
+    kb_file_path: str = str(Path(__file__).resolve().parents[3] / "identityy_knowledge_base.md")
 
-    # --- LLM Models ---
-    # Primary: Groq LPU — lowest TTFT (~400ms), best for voice
-    primary_model: str = "llama-3.3-70b-versatile"
-    # Fallback: OpenRouter routed to Groq LPU (provider.order in llm.py).
-    # Same model class as primary (70B) so quality doesn't drop on failover.
-    # If Groq is unavailable, OpenRouter falls back to other providers
-    # (DeepInfra/Together) automatically — see allow_fallbacks in llm.py.
-    fallback_model: str = "meta-llama/llama-3.3-70b-instruct"
-
-    # --- Knowledge Base ---
-    # Markdown file containing company knowledge — loaded into system prompt at startup.
-    # Edit the file and restart the backend to refresh the agent's knowledge.
-    kb_file_path: str = r"c:\Users\rajap\treefeni\identityy_knowledge_base.md"
-
-    # --- Infrastructure ---
+    # ── Infrastructure ──────────────────────────────────────────────────────
     redis_url: str = "redis://localhost:6379"
     database_url: str = "postgresql+asyncpg://user:pass@localhost/voiceagent"
-    session_ttl_seconds: int = 1800
 
-    # --- Auth ---
+    # ── Auth (JWT) ──────────────────────────────────────────────────────────
     jwt_secret: str = "changeme"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
 
-    # --- App ---
+    # ── Realtime usage caps ─────────────────────────────────────────────────
+    # Per-user concurrent realtime sessions. 1 keeps cost predictable; raise
+    # for power users behind feature flag.
+    max_concurrent_realtime_per_user: int = 1
+    # Daily minute cap per user. gpt-realtime-mini ≈ $0.10-0.20/min, so
+    # 10 min/day caps each user at ~$1.50-3/day.
+    daily_minute_cap_per_user: int = 10
+    # Global concurrent realtime sessions across the whole instance.
+    # Hard ceiling to prevent surprise OpenAI bills during a traffic spike.
+    max_global_concurrent_realtime: int = 50
+
+    # ── App ─────────────────────────────────────────────────────────────────
     environment: Literal["development", "staging", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: list[str] = ["http://localhost:3000"]
-    max_concurrent_ws_per_user: int = 3
 
-    # --- Audio / VAD ---
-    sample_rate: int = 16000
-    chunk_duration_ms: int = 100
-    # Silence required to declare end-of-utterance.
-    # 400ms = snappy, conversational. Combined with hysteresis (in vad.py)
-    # this still forgives short "umm" pauses without dragging.
-    vad_silence_threshold_ms: int = 800
-    # Confirmation: require N ms of consecutive speech before declaring speech_start.
-    # Filters single-spike noise (key clicks, door slams).
-    vad_speech_start_confirm_ms: int = 150
-    # Reject utterances shorter than this — likely noise / cough / breath.
-    vad_min_utterance_ms: int = 300
-
-    # --- Rate Limiting ---
+    # ── Rate Limiting ───────────────────────────────────────────────────────
     rate_limit_requests: int = 60
     rate_limit_window_seconds: int = 60
 
@@ -99,21 +83,20 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        """Check if running in production environment."""
         return self.environment == "production"
 
     @property
     def is_development(self) -> bool:
-        """Check if running in development environment."""
         return self.environment == "development"
 
 
 @lru_cache()
 def get_settings() -> Settings:
-    """
-    Return cached application settings singleton.
-
-    Uses lru_cache to ensure settings are loaded from environment
-    only once and reused across the application.
-    """
+    """Return cached application settings singleton."""
     return Settings()
+
+
+def reload_settings() -> Settings:
+    """Bust the cache and return fresh settings — call this in tests or after .env edits."""
+    get_settings.cache_clear()
+    return get_settings()
